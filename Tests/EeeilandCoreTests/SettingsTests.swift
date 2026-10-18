@@ -1,0 +1,18 @@
+import Testing
+import Foundation
+@testable import EeeilandCore
+
+struct SettingsTests {
+    func defaults() -> UserDefaults { let n = "test.\(UUID())"; return UserDefaults(suiteName: n)! }
+    @Test func emptyDefaultsGiveDefaults() { #expect(Settings.load(from: defaults()) == Settings()) }
+    @Test func roundTrips() {
+        let d = defaults(); var s = Settings(); s.enableHUD = false; s.hoverDelay = 0.6; s.displayChoice = .all
+        s.save(to: d); #expect(Settings.load(from: d) == s)
+    }
+    @Test func invalidValuesFallBackOrClamp() {
+        let d = defaults(); d.set("bogus", forKey: SettingsKey.displayChoice.rawValue)
+        d.set(9.0, forKey: SettingsKey.hoverDelay.rawValue); d.set(0.0, forKey: SettingsKey.lowBatteryThreshold.rawValue)
+        let s = Settings.load(from: d)
+        #expect(s.displayChoice == .builtIn && s.hoverDelay == 2 && s.lowBatteryThreshold == 0.05)
+    }
+}
