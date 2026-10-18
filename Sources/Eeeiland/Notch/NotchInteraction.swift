@@ -11,6 +11,8 @@ final class NotchInteraction: NSResponder {
     private var trackingArea: NSTrackingArea?
     private var isInside = false
     private var swipe = SwipeAccumulator()
+    /// Timestamp of the last phase-less (mouse wheel) scroll event.
+    private var lastWheelEvent: TimeInterval?
     private var localScrollMonitor: Any?
     private var globalScrollMonitor: Any?
 
@@ -93,6 +95,11 @@ final class NotchInteraction: NSResponder {
     private func handleScroll(_ event: NSEvent) {
         if event.phase.contains(.began) || event.phase.contains(.ended) || event.momentumPhase.contains(.ended) {
             swipe.reset()
+        }
+        // Mouse wheels send no phases: treat a gap of more than 0.3 s as the start of a new gesture.
+        if event.phase.isEmpty && event.momentumPhase.isEmpty {
+            if let last = lastWheelEvent, event.timestamp - last > 0.3 { swipe.reset() }
+            lastWheelEvent = event.timestamp
         }
         // Momentum after the fingers lift would otherwise re-trigger the swipe that just fired.
         guard event.momentumPhase.isEmpty, !event.phase.contains(.ended) else { return }
