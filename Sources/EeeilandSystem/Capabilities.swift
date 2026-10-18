@@ -49,8 +49,11 @@ public enum AutomationProbe {
     /// Never prompts. Can block on Apple Events: call off the main thread.
     public static func permission(bundleID: String) -> AutomationPermission {
         let target = NSAppleEventDescriptor(bundleIdentifier: bundleID)
-        guard let desc = target.aeDesc else { return .unknown(-1) }
-        let status = AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, false)
-        return AutomationPermission(status: status)
+        // aeDesc points into storage owned by `target`; keep it alive across the call.
+        return withExtendedLifetime(target) {
+            guard let desc = target.aeDesc else { return .unknown(-1) }
+            let status = AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, false)
+            return AutomationPermission(status: status)
+        }
     }
 }

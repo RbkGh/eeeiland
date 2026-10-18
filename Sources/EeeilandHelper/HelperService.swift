@@ -46,13 +46,27 @@ final class HelperService: NSObject, NowPlayingHelperProtocol, NSXPCListenerDele
         return true
     }
 
+    /// Runs `body` only when the in-flight XPC message came from the current connection, so a late
+    /// call from a replaced connection (e.g. its stop() arriving after the new client's start()) is
+    /// ignored. Bridge calls only enqueue onto its serial queue, so holding the lock is cheap and
+    /// keeps the check and the enqueue ordered against connection replacement.
+    private func ifFromCurrentConnection(_ body: () -> Void) {
+        lock.lock(); defer { lock.unlock() }
+        guard NSXPCConnection.current() === connection else { return }
+        body()
+    }
+
     func start() {
-        bridge.start { [weak self] info in
-            self?.client?.nowPlayingChanged(info?.dictionary)
+        ifFromCurrentConnection {
+            bridge.start { [weak self] info in
+                self?.client?.nowPlayingChanged(info?.dictionary)
+            }
         }
     }
 
-    func stop() { bridge.stop() }
+    func stop() {
+        ifFromCurrentConnection { bridge.stop() }
+    }
     func send(command: Int) { bridge.send(command: command) }
     func seek(to seconds: Double) { bridge.seek(to: seconds) }
 }
