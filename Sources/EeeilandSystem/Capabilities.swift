@@ -1,6 +1,7 @@
 import Foundation
 import ApplicationServices
 import AppKit
+import EeeilandCore
 
 public struct Capabilities: Equatable {
     public var displayServices: Bool
@@ -36,4 +37,20 @@ public enum SystemSettingsPane {
 public func openSystemSettings(_ pane: SystemSettingsPane) {
     guard let url = URL(string: pane.urlString) else { return }
     NSWorkspace.shared.open(url)
+}
+
+public enum AutomationProbe {
+    /// The apps the AppleScript fallback automates, with display names.
+    public static let targets: [(name: String, bundleID: String)] = [
+        ("Music", "com.apple.Music"),
+        ("Spotify", "com.spotify.client"),
+    ]
+
+    /// Never prompts. Can block on Apple Events: call off the main thread.
+    public static func permission(bundleID: String) -> AutomationPermission {
+        let target = NSAppleEventDescriptor(bundleIdentifier: bundleID)
+        guard let desc = target.aeDesc else { return .unknown(-1) }
+        let status = AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, false)
+        return AutomationPermission(status: status)
+    }
 }

@@ -43,8 +43,8 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] Live stream (duration 0): scrubber is hidden, no crash.
 - [ ] Debug ▸ Fake track shows a track.
 - [ ] Helper connected: Diagnostics "MediaRemote helper" row shows "Connected" and the log shows `MediaManager ... helper connected`.
-- [ ] AppleScript fallback: if the helper is unavailable/no info for 3 s (macOS 15.4+ restricts MediaRemote), Diagnostics "AppleScript fallback" row shows "Active (may need Automation permission)" (otherwise "Not in use"), the "MediaRemote helper" row shows "Not connected", and Music/Spotify polling (~1 s) works.
-- [ ] Automation revoked: no crash; error logged; Diagnostics shows the Automation state with an "Open Settings…" button.
+- [ ] AppleScript fallback: if the helper is unavailable/no info for 3 s (macOS 15.4+ restricts MediaRemote), Diagnostics "AppleScript fallback" row shows "Active (uses Automation for Music and Spotify)" (otherwise "Not in use"), the "MediaRemote helper" row shows "Not connected", and Music/Spotify polling (~1 s) works.
+- [ ] Automation revoked: no crash; error logged; Diagnostics "Automation" row shows "Denied" for that app with an "Open Settings…" button.
 
 ## 5. Battery (criterion 4)
 - [ ] Plug in power: charging notification (~2.5 s). Unplug: no notification (state only updates).
@@ -71,10 +71,11 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] Launch at login: enable, log out/in, app starts (ad-hoc signed; may require the app to be in /Applications).
 
 ## 8. Diagnostics and permissions (criterion 5)
-- [ ] Diagnostics lists rows "Event tap", "Accessibility", "DisplayServices", "MediaRemote helper", "AppleScript fallback", and the Automation permission.
+- [ ] Diagnostics lists rows "Event tap", "Accessibility", "DisplayServices", "MediaRemote helper", "AppleScript fallback", "Automation".
+- [ ] "Automation" row reads "Music: <state> · Spotify: <state>" with states "Granted", "Denied", "Not yet asked" or "Unknown (app not running)"; opening Diagnostics never shows a permission prompt. The row shows a warning and an "Open Settings…" button only when an app is "Denied".
 - [ ] DisplayServices unavailable (brightness keys passed through, row shows "Unavailable; brightness keys are not replaced"): covered by code review only, not manually testable.
 - [ ] Diagnostics refreshes when the window is reopened/focused and after permission changes.
-- [ ] "Open Settings…" buttons (Event tap, Accessibility, AppleScript fallback/Automation rows) open the correct System Settings panes (Accessibility, Automation).
+- [ ] "Open Settings…" buttons (Event tap and Accessibility rows → Accessibility; Automation row → Automation) open the correct System Settings panes. The "AppleScript fallback" row is informational (no button).
 - [ ] Revoke Accessibility while running: HUD degrades to the system OSD within ~2 s, no crash; Diagnostics "Event tap" shows "Not installed".
 - [ ] Re-grant Accessibility while still running (no relaunch): within ~2 s the log shows `media key tap installed` and the Eeeiland HUD replaces the system OSD again.
 - [ ] After rebuilding, Accessibility must be re-granted (expected with ad-hoc signing; not a bug).
