@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenu: StatusMenu?
     private var hud: HUDManager?
     private var media: MediaManager?
+    private var battery: BatteryManager?
 
     /// Constructed from top-level `main.swift`; all real setup happens on the main actor in
     /// `applicationDidFinishLaunching`.
@@ -50,5 +51,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                     album: "Debug", duration: 180, elapsed: 0, timestamp: Date(), rate: 1,
                                     isPlaying: true))
         }
+
+        let battery = BatteryManager(engine: engine, power: PowerSource(), settings: settings)
+        battery.start()
+        self.battery = battery
+        statusMenu.addDebugItem("Fake charging") { [weak battery] in battery?.fakeCharging() }
+        statusMenu.addDebugItem("Fake low battery") { [weak battery] in battery?.fakeLowBattery() }
     }
 }

@@ -23,8 +23,7 @@ struct NotchRootView: View {
     }
 }
 
-/// Routes each presentation case to its view. Battery notifications stay empty until Task 13;
-/// extra dependencies (managers) are stored properties passed in from the `AppDelegate` content closure.
+/// Routes each presentation case to its view. Extra dependencies (managers) are stored properties passed in from the `AppDelegate` content closure.
 struct NotchContentView: View {
     let viewModel: NotchViewModel
     let media: MediaManager
@@ -38,7 +37,7 @@ struct NotchContentView: View {
             case .volume, .brightness:
                 HUDView(kind: kind, notchWidth: viewModel.notchSize.width)
             case .charging, .lowBattery, .lowPowerMode:
-                EmptyView()
+                BatteryNotificationView(kind: kind, notchWidth: viewModel.notchSize.width)
             }
         case .quickPeek(.playing):
             mediaView(collapsed: .peek)
