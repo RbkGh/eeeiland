@@ -19,6 +19,9 @@ public final class NotchEngine {
 
     private var notification = Slot<NotificationKind>()
     private var peek = Slot<QuickPeek>()
+    private var hoverExpand = Slot<Void>()
+    private var hoverCollapse = Slot<Void>()
+    private var wantsExpanded = false
     private var liveActivity: LiveActivity = .none
 
     public init(scheduler: Scheduler, hoverDelay: TimeInterval = Durations.hoverDelay) {
@@ -44,6 +47,7 @@ public final class NotchEngine {
 
     public func setLiveActivity(_ activity: LiveActivity) {
         liveActivity = activity
+        if activity == .none { wantsExpanded = false }
         refresh()
     }
 
@@ -61,12 +65,55 @@ public final class NotchEngine {
         refresh()
     }
 
-    // MARK: Task 3 (stubs)
+    // MARK: Interaction
 
-    public func hoverChanged(_ inside: Bool) {}
-    public func tap() {}
-    public func swipe(_ direction: SwipeDirection) {}
-    public func collapse() {}
+    public func hoverChanged(_ inside: Bool) {
+        hoverCollapse.timer?.cancel()
+        hoverCollapse.generation += 1
+        hoverCollapse.timer = nil
+        hoverExpand.timer?.cancel()
+        hoverExpand.generation += 1
+        hoverExpand.timer = nil
+        if inside {
+            let generation = hoverExpand.generation
+            hoverExpand.timer = scheduler.schedule(after: hoverDelay) { [weak self] in
+                guard let self, self.hoverExpand.generation == generation else { return }
+                self.hoverExpand.timer = nil
+                self.requestExpansion()
+            }
+        } else {
+            let generation = hoverCollapse.generation
+            hoverCollapse.timer = scheduler.schedule(after: Durations.hoverCollapse) { [weak self] in
+                guard let self, self.hoverCollapse.generation == generation else { return }
+                self.hoverCollapse.timer = nil
+                self.collapse()
+            }
+        }
+    }
+
+    public func tap() { requestExpansion() }
+
+    public func swipe(_ direction: SwipeDirection) {
+        switch direction {
+        case .down: requestExpansion()
+        case .up: collapse()
+        case .left: onAction?(.skipNext)
+        case .right: onAction?(.skipPrevious)
+        }
+    }
+
+    public func collapse() {
+        wantsExpanded = false
+        refresh()
+    }
+
+    /// Expansion is only requested when the underlying media content (not a notification
+    /// on top of it) is expandable.
+    private func requestExpansion() {
+        guard peek.value == .playing || liveActivity == .playing else { return }
+        wantsExpanded = true
+        refresh()
+    }
 
     // MARK: Derivation
 
@@ -81,7 +128,12 @@ public final class NotchEngine {
         } else {
             content = .idle
         }
-        let next = NotchPresentation(content: content, isExpanded: presentation.isExpanded)
+        let expandable: Bool
+        switch content {
+        case .live(.playing), .quickPeek(.playing): expandable = true
+        default: expandable = false
+        }
+        let next = NotchPresentation(content: content, isExpanded: wantsExpanded && expandable)
         guard next != presentation else { return }
         presentation = next
         onChange?(next)
