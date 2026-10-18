@@ -21,7 +21,7 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] Hover expands after ~0.3 s; leaving collapses after ~0.2 s.
 - [ ] First click on the collapsed notch expands it (no needed focus click).
 - [ ] Expand/collapse uses the spring animation (response 0.4, damping 0.8), no flicker.
-- [ ] Swipe left/right on the expanded player skips previous/next.
+- [ ] With a track showing (collapsed or expanded): swipe left → next track, swipe right → previous track.
 
 ## 3. HUD (criterion 2)
 - [ ] With Accessibility granted: volume up/down show the Eeeiland HUD; system OSD does not appear.
