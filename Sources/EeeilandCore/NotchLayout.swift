@@ -1,4 +1,8 @@
 import Foundation
+// CoreGraphics only for geometry value types: with Foundation alone, release-mode cross-module
+// optimisation crashes the Swift 6.3 compiler when the app inlines these functions
+// (deserialization failure resolving CGPoint.x via CoreFoundation).
+import CoreGraphics
 
 public enum NotchLayout {
     public static let pillSize = CGSize(width: 185, height: 32)
@@ -6,7 +10,7 @@ public enum NotchLayout {
     public static let expandedSize = CGSize(width: 520, height: 180)
 
     /// left/right = NSScreen.auxiliaryTopLeftArea/RightArea in screen coordinates; nil → simulated pill.
-    /// Uses origin/size arithmetic because CGRect's CoreGraphics helpers (maxX, midX, …) are not visible through Foundation alone.
+    /// Uses origin/size arithmetic (kept from the Foundation-only version; behaviour is covered by tests).
     public static func notchRect(screenFrame: CGRect, leftArea: CGRect?, rightArea: CGRect?, topInset: CGFloat) -> CGRect {
         if let left = leftArea, let right = rightArea {
             let leftMaxX = left.origin.x + left.size.width
