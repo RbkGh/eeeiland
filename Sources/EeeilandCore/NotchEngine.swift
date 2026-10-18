@@ -133,6 +133,8 @@ public final class NotchEngine {
         case .live(.playing), .quickPeek(.playing): expandable = true
         default: expandable = false
         }
+        // With no notification on top, non-expandable content means the expansion request is stale.
+        if notification.value == nil && !expandable { wantsExpanded = false }
         let next = NotchPresentation(content: content, isExpanded: wantsExpanded && expandable)
         guard next != presentation else { return }
         presentation = next

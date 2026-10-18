@@ -57,4 +57,10 @@ import Testing
     @Test func collapseCollapses() {
         e.setLiveActivity(.playing); e.tap(); e.collapse(); #expect(!e.presentation.isExpanded)
     }
+    @Test func expiredPeekDoesNotLeaveStaleExpansion() {
+        e.quickPeek(.playing, duration: 2); e.tap()
+        s.advance(by: 2)
+        #expect(e.presentation == .init(content: .idle, isExpanded: false))
+        e.setLiveActivity(.playing); #expect(!e.presentation.isExpanded)
+    }
 }
