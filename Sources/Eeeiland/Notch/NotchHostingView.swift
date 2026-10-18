@@ -14,6 +14,8 @@ final class NotchHostingView<Content: View>: NSHostingView<Content> {
         return super.hitTest(point)
     }
 
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     override func mouseDown(with event: NSEvent) {
         onMouseDown?(event)
         super.mouseDown(with: event)

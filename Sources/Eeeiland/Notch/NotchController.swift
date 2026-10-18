@@ -34,6 +34,7 @@ final class NotchController {
         hostingView.onMouseDown = { [weak interaction] event in interaction?.mouseDown(at: event) }
         self.interaction = interaction
         panel.orderFrontRegardless()
+        interaction.refreshHover()
     }
 
     func update(_ presentation: NotchPresentation) {

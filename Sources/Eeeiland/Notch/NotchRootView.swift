@@ -23,7 +23,7 @@ struct NotchRootView: View {
     }
 }
 
-/// Routes each presentation case to its view. Every case is empty until the HUD (Task 11),
+/// Routes each presentation case to its view. Idle/live/quick-peek and battery notifications are empty until
 /// media (Task 12) and battery (Task 13) views are added; extra dependencies (managers)
 /// become stored properties passed in from the `AppDelegate` content closure.
 struct NotchContentView: View {
@@ -33,8 +33,13 @@ struct NotchContentView: View {
         switch viewModel.presentation.content {
         case .idle:
             EmptyView()
-        case .notification:
-            EmptyView()
+        case .notification(let kind):
+            switch kind {
+            case .volume, .brightness:
+                HUDView(kind: kind, notchWidth: viewModel.notchSize.width)
+            case .charging, .lowBattery, .lowPowerMode:
+                EmptyView()
+            }
         case .quickPeek:
             EmptyView()
         case .live:
