@@ -1,0 +1,63 @@
+import Foundation
+
+public enum NotchLayout {
+    public static let pillSize = CGSize(width: 185, height: 32)
+    public static let panelSize = CGSize(width: 640, height: 260)
+    public static let expandedSize = CGSize(width: 520, height: 180)
+
+    /// left/right = NSScreen.auxiliaryTopLeftArea/RightArea in screen coordinates; nil → simulated pill.
+    /// Uses origin/size arithmetic because CGRect's CoreGraphics helpers (maxX, midX, …) are not visible through Foundation alone.
+    public static func notchRect(screenFrame: CGRect, leftArea: CGRect?, rightArea: CGRect?, topInset: CGFloat) -> CGRect {
+        if let left = leftArea, let right = rightArea {
+            let leftMaxX = left.origin.x + left.size.width
+            return CGRect(origin: CGPoint(x: leftMaxX, y: screenFrame.origin.y + screenFrame.size.height - topInset),
+                          size: CGSize(width: right.origin.x - leftMaxX, height: topInset))
+        }
+        let midX = screenFrame.origin.x + screenFrame.size.width / 2
+        return CGRect(origin: CGPoint(x: midX - pillSize.width / 2,
+                                      y: screenFrame.origin.y + screenFrame.size.height - pillSize.height),
+                      size: pillSize)
+    }
+
+    public static func shapeSize(for p: NotchPresentation, notch: CGSize) -> CGSize {
+        if p.isExpanded { return expandedSize }
+        switch p.content {
+        case .idle, .quickPeek(.none), .live(.none):
+            return notch
+        case .notification, .quickPeek(.playing):
+            return CGSize(width: notch.width + 220, height: notch.height)
+        case .live(.playing):
+            return CGSize(width: notch.width + 80, height: notch.height)
+        }
+    }
+
+    public static func cornerRadii(for p: NotchPresentation) -> (bottom: CGFloat, top: CGFloat) {
+        p.isExpanded ? (bottom: 32, top: 14) : (bottom: 10, top: 6)
+    }
+}
+
+public struct ScreenInfo: Equatable, Sendable {
+    public let id: UInt32
+    public let isBuiltIn: Bool
+    public let isMain: Bool
+
+    public init(id: UInt32, isBuiltIn: Bool, isMain: Bool) {
+        self.id = id
+        self.isBuiltIn = isBuiltIn
+        self.isMain = isMain
+    }
+}
+
+public enum DisplaySelector {
+    public static func select(_ choice: DisplayChoice, from screens: [ScreenInfo]) -> [UInt32] {
+        switch choice {
+        case .builtIn:
+            if let builtIn = screens.first(where: \.isBuiltIn) { return [builtIn.id] }
+            return screens.first(where: \.isMain).map { [$0.id] } ?? []
+        case .main:
+            return screens.first(where: \.isMain).map { [$0.id] } ?? []
+        case .all:
+            return screens.map(\.id)
+        }
+    }
+}
