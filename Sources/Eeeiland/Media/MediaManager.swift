@@ -33,6 +33,13 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     @ObservationIgnored private var backoff = Backoff()
     @ObservationIgnored private var firstInfoTimer: DispatchWorkItem?
     @ObservationIgnored private var restartTimer: DispatchWorkItem?
+    /// Backoff policy: the restart delay is reset only after the connection has stayed up (no
+    /// interruption) for `backoffResetInterval` since the first push after a restart. Resetting on
+    /// every push would let a helper that crashes right after pushing restart every second.
+    @ObservationIgnored private var backoffResetTimer: DispatchWorkItem?
+    /// `backoff` has advanced since its last reset.
+    @ObservationIgnored private var backoffAdvanced = false
+    private static let backoffResetInterval: TimeInterval = 30
     @ObservationIgnored private var pollTimer: Timer?
     @ObservationIgnored private var isPollInFlight = false
     /// The helper is considered unavailable (no push within the first-info window, or invalidated).
@@ -87,6 +94,7 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     func stop() {
         engine.onAction = nil
         cancelFirstInfoTimer()
+        cancelBackoffReset()
         restartTimer?.cancel()
         restartTimer = nil
         if let connection {
@@ -163,7 +171,7 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     private func helperReported(_ info: NowPlayingInfo?) {
         guard connection != nil else { return }
         cancelFirstInfoTimer()
-        backoff.reset()
+        armBackoffReset()
         helperUnavailable = false
         if !isHelperConnected {
             isHelperConnected = true
@@ -205,13 +213,34 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
         firstInfoTimer = nil
     }
 
+    private func armBackoffReset() {
+        guard backoffAdvanced, backoffResetTimer == nil else { return }
+        let item = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.backoffResetTimer = nil
+                self.backoff.reset()
+                self.backoffAdvanced = false
+            }
+        }
+        backoffResetTimer = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.backoffResetInterval, execute: item)
+    }
+
+    private func cancelBackoffReset() {
+        backoffResetTimer?.cancel()
+        backoffResetTimer = nil
+    }
+
     private func connectionInterrupted(_ interrupted: NSXPCConnection?) {
         guard let interrupted, interrupted === connection else { return }
         cancelFirstInfoTimer()
+        cancelBackoffReset()
         isHelperConnected = false
         // Polling that was already running keeps running across the restart.
         helperUnavailable = isFallbackActive
         let delay = backoff.next()
+        backoffAdvanced = true
         log.info("helper connection interrupted; restarting in \(delay, privacy: .public) s")
         restartTimer?.cancel()
         let item = DispatchWorkItem { [weak self] in
@@ -230,6 +259,7 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
         guard let invalidated, invalidated === connection else { return }
         connection = nil
         cancelFirstInfoTimer()
+        cancelBackoffReset()
         restartTimer?.cancel()
         restartTimer = nil
         isHelperConnected = false
