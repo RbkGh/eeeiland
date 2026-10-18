@@ -23,11 +23,11 @@ struct NotchRootView: View {
     }
 }
 
-/// Routes each presentation case to its view. Idle/live/quick-peek and battery notifications are empty until
-/// media (Task 12) and battery (Task 13) views are added; extra dependencies (managers)
-/// become stored properties passed in from the `AppDelegate` content closure.
+/// Routes each presentation case to its view. Battery notifications stay empty until Task 13;
+/// extra dependencies (managers) are stored properties passed in from the `AppDelegate` content closure.
 struct NotchContentView: View {
     let viewModel: NotchViewModel
+    let media: MediaManager
 
     var body: some View {
         switch viewModel.presentation.content {
@@ -40,10 +40,23 @@ struct NotchContentView: View {
             case .charging, .lowBattery, .lowPowerMode:
                 EmptyView()
             }
-        case .quickPeek:
+        case .quickPeek(.playing):
+            mediaView(collapsed: .peek)
+        case .live(.playing):
+            mediaView(collapsed: .compact)
+        case .quickPeek(.none), .live(.none):
             EmptyView()
-        case .live:
-            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func mediaView(collapsed style: MediaCompactView.Style) -> some View {
+        if let track = media.track {
+            if viewModel.presentation.isExpanded {
+                MediaExpandedView(track: track, media: media, notchHeight: viewModel.notchSize.height)
+            } else {
+                MediaCompactView(track: track, notchSize: viewModel.notchSize, style: style)
+            }
         }
     }
 }

@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var coordinator: NotchCoordinator?
     private var statusMenu: StatusMenu?
     private var hud: HUDManager?
+    private var media: MediaManager?
 
     /// Constructed from top-level `main.swift`; all real setup happens on the main actor in
     /// `applicationDidFinishLaunching`.
@@ -21,8 +22,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let settings = SettingsStore()
         let engine = NotchEngine(scheduler: MainQueueScheduler(), hoverDelay: settings.settings.hoverDelay)
+        let presenter = NowPlayingPresenter(engine: engine, scheduler: MainQueueScheduler())
+        let media = MediaManager(engine: engine, presenter: presenter, appleScript: AppleScriptMedia(),
+                                 settings: settings)
         let coordinator = NotchCoordinator(engine: engine, settings: settings) { viewModel in
-            AnyView(NotchContentView(viewModel: viewModel))
+            AnyView(NotchContentView(viewModel: viewModel, media: media))
         }
         coordinator.rebuild()
 
@@ -38,5 +42,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.hud = hud
         statusMenu.addDebugItem("Fake volume") { [weak hud] in hud?.showFakeVolume() }
         statusMenu.addDebugItem("Fake brightness") { [weak hud] in hud?.showFakeBrightness() }
+
+        media.start()
+        self.media = media
+        statusMenu.addDebugItem("Fake track") { [weak media] in
+            media?.injectFake(Track(title: "Fake Track With A Fairly Long Title", artist: "Eeeiland",
+                                    album: "Debug", duration: 180, elapsed: 0, timestamp: Date(), rate: 1,
+                                    isPlaying: true))
+        }
     }
 }
