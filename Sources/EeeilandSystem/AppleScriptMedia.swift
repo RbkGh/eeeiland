@@ -9,6 +9,7 @@ public protocol AppleScriptMediaProviding: AnyObject {
     func seek(to seconds: Double)
 }
 
+/// Not thread-safe: use from a single serial queue (not main).
 public final class AppleScriptMedia: AppleScriptMediaProviding {
     private struct App {
         let bundleID: String
@@ -69,23 +70,27 @@ public final class AppleScriptMedia: AppleScriptMediaProviding {
     }
 
     public func seek(to seconds: Double) {
+        guard seconds.isFinite else {
+            log.debug("seek rejected: non-finite value")
+            return
+        }
         let value = String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), max(0, seconds))
-        execute("set player position to \(value)")
+        execute("set player position to \(value)", cached: false)
     }
 
-    private func execute(_ statement: String) {
+    private func execute(_ statement: String, cached: Bool = true) {
         guard let app = target.flatMap({ isRunning($0) ? $0 : nil }) ?? Self.apps.first(where: isRunning) else { return }
-        _ = run(source: "tell application \"\(app.name)\" to \(statement)")
+        _ = run(source: "tell application \"\(app.name)\" to \(statement)", cached: cached)
     }
 
     private func isRunning(_ app: App) -> Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).isEmpty
     }
 
-    private func run(source: String) -> String? {
+    private func run(source: String, cached: Bool = true) -> String? {
         let script: NSAppleScript
-        if let cached = compiled[source] {
-            script = cached
+        if cached, let existing = compiled[source] {
+            script = existing
         } else {
             guard let new = NSAppleScript(source: source) else { return nil }
             var error: NSDictionary?
@@ -93,7 +98,7 @@ public final class AppleScriptMedia: AppleScriptMediaProviding {
                 log.debug("compile failed: \(String(describing: error), privacy: .public)")
                 return nil
             }
-            compiled[source] = new
+            if cached { compiled[source] = new }
             script = new
         }
         var error: NSDictionary?

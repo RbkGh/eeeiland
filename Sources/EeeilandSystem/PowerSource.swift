@@ -57,6 +57,7 @@ public final class PowerSource: PowerSourceMonitoring {
         } else {
             log.error("IOPSNotificationCreateRunLoopSource failed")
         }
+        guard observer == nil else { return }
         observer = NotificationCenter.default.addObserver(
             forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main
         ) { [weak self] _ in
