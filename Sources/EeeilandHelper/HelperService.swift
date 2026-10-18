@@ -18,9 +18,14 @@ final class HelperService: NSObject, NowPlayingHelperProtocol, NSXPCListenerDele
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard connection == nil else {
-            log.error("rejecting second connection")
-            return false
+        // The newest connection wins (e.g. the app toggled Now Playing off and on quickly): stop
+        // the bridge for the old client and drop it. The bridge queue is serial, so the new
+        // client's start() runs after this stop.
+        if let old = connection {
+            log.notice("replacing previous connection")
+            bridge.stop()
+            connection = nil
+            old.invalidate()
         }
         newConnection.exportedInterface = NowPlayingXPC.helperInterface()
         newConnection.exportedObject = self
@@ -28,8 +33,10 @@ final class HelperService: NSObject, NowPlayingHelperProtocol, NSXPCListenerDele
         let drop: () -> Void = { [weak self, weak newConnection] in
             guard let self else { return }
             self.lock.lock()
-            if self.connection === newConnection { self.connection = nil }
-            self.lock.unlock()
+            defer { self.lock.unlock() }
+            // A replaced connection's handler must not stop the bridge for its successor.
+            guard self.connection === newConnection else { return }
+            self.connection = nil
             self.bridge.stop()
         }
         newConnection.invalidationHandler = drop
