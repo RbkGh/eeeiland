@@ -17,11 +17,28 @@ final class DiagnosticsModel {
 
     @ObservationIgnored private let hud: HUDManager
     @ObservationIgnored private let media: MediaManager
+    @ObservationIgnored private var timer: Timer?
 
     init(hud: HUDManager, media: MediaManager) {
         self.hud = hud
         self.media = media
         refresh()
+    }
+
+    /// Refreshes now and every 2 s until `stop()`.
+    func start() {
+        refresh()
+        guard timer == nil else { return }
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
     }
 
     func refresh() {

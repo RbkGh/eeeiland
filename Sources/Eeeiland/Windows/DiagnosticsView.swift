@@ -21,11 +21,5 @@ struct DiagnosticsView: View {
             .padding(.vertical, 2)
         }
         .frame(width: 480, height: 300)
-        .task {
-            while !Task.isCancelled {
-                model.refresh()
-                try? await Task.sleep(for: .seconds(2))
-            }
-        }
     }
 }

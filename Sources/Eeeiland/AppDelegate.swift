@@ -16,6 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var media: MediaManager?
     private var battery: BatteryManager?
     private var presenter: NowPlayingPresenter?
+    private var diagnostics: DiagnosticsModel?
+    private var isReconcilingLaunchAtLogin = false
     private let windows = WindowPresenter()
     private let log = Logger(subsystem: "com.eeeiland.app", category: "AppDelegate")
 
@@ -47,8 +49,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             },
             openDiagnostics: { [weak self] in
                 guard let self, let hud = self.hud, let media = self.media else { return }
-                self.windows.show(title: "Eeeiland Diagnostics",
-                                  content: DiagnosticsView(model: DiagnosticsModel(hud: hud, media: media)))
+                let model = self.diagnostics ?? DiagnosticsModel(hud: hud, media: media)
+                self.diagnostics = model
+                self.windows.show(title: "Eeeiland Diagnostics", content: DiagnosticsView(model: model),
+                                  onShow: { model.start() }, onClose: { model.stop() })
             })
         self.statusMenu = statusMenu
 
@@ -91,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 media?.stop()
             }
         }
-        if new.launchAtLogin != old.launchAtLogin { applyLaunchAtLogin(new.launchAtLogin) }
+        if new.launchAtLogin != old.launchAtLogin, !isReconcilingLaunchAtLogin { applyLaunchAtLogin(new.launchAtLogin) }
     }
 
     private func applyLaunchAtLogin(_ wanted: Bool) {
@@ -102,6 +106,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             log.error("Launch at login change failed: \(error.localizedDescription, privacy: .public)")
         }
         let actual = service.status == .enabled
-        if let settings, settings.settings.launchAtLogin != actual { settings.settings.launchAtLogin = actual }
+        if let settings, settings.settings.launchAtLogin != actual {
+            isReconcilingLaunchAtLogin = true
+            settings.settings.launchAtLogin = actual
+            isReconcilingLaunchAtLogin = false
+        }
     }
 }

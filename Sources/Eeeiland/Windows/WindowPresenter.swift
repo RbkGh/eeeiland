@@ -6,7 +6,8 @@ import SwiftUI
 final class WindowPresenter {
     private var windows: [String: NSWindow] = [:]
 
-    func show<Content: View>(title: String, content: @autoclosure () -> Content) {
+    func show<Content: View>(title: String, content: @autoclosure () -> Content,
+                           onShow: (() -> Void)? = nil, onClose: (() -> Void)? = nil) {
         let window: NSWindow
         if let existing = windows[title] {
             window = existing
@@ -17,8 +18,15 @@ final class WindowPresenter {
             window.isReleasedWhenClosed = false
             window.center()
             windows[title] = window
+            if let onClose {
+                NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window,
+                                                       queue: .main) { _ in
+                    MainActor.assumeIsolated { onClose() }
+                }
+            }
         }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+        onShow?()
     }
 }
