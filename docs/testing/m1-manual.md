@@ -27,9 +27,9 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] With Accessibility granted: volume up/down show the Eeeiland HUD; system OSD does not appear.
 - [ ] Mute key shows the muted glyph; unmute restores level.
 - [ ] Brightness up/down show the HUD with sun glyph and change brightness.
-- [ ] Holding ⌥⇧ with volume/brightness keys moves in quarter steps (1/64 instead of 1/16).
+- [ ] Holding ⌥⇧ with volume/brightness keys moves in fine steps (fine step 1/64 instead of 1/16).
 - [ ] HUD disappears after ~1.5 s and the previous activity is restored.
-- [ ] Without Accessibility (revoke it): no tap installed, system OSD appears as usual, Diagnostics shows "Grant Accessibility".
+- [ ] Without Accessibility (revoke it): no tap installed, system OSD appears as usual, Diagnostics shows the "Accessibility" row as "Not granted" and the "Event tap" row as "Not installed; media keys use the system HUD", each with an "Open Settings…" button.
 - [ ] Debug ▸ Fake volume and Fake brightness show the HUD.
 
 ## 4. Now Playing (criterion 3)
@@ -42,12 +42,12 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] After pause the live activity stays ~5 s, then hides.
 - [ ] Live stream (duration 0): scrubber is hidden, no crash.
 - [ ] Debug ▸ Fake track shows a track.
-- [ ] Helper connected: Diagnostics reports "MediaRemote helper connected" and log shows `MediaManager ... helper connected`.
-- [ ] AppleScript fallback: if the helper is unavailable/no info for 3 s (macOS 15.4+ restricts MediaRemote), Diagnostics reports AppleScript fallback active and Music/Spotify polling (~1 s) works.
-- [ ] Automation revoked: no crash; error logged; Diagnostics shows Automation state.
+- [ ] Helper connected: Diagnostics "MediaRemote helper" row shows "Connected" and the log shows `MediaManager ... helper connected`.
+- [ ] AppleScript fallback: if the helper is unavailable/no info for 3 s (macOS 15.4+ restricts MediaRemote), Diagnostics "AppleScript fallback" row shows "Active (may need Automation permission)" (otherwise "Not in use"), the "MediaRemote helper" row shows "Not connected", and Music/Spotify polling (~1 s) works.
+- [ ] Automation revoked: no crash; error logged; Diagnostics shows the Automation state with an "Open Settings…" button.
 
 ## 5. Battery (criterion 4)
-- [ ] Plug in power: charging notification (~2.5 s). Unplug: notification/state updates.
+- [ ] Plug in power: charging notification (~2.5 s). Unplug: no notification (state only updates).
 - [ ] Battery crossing below threshold (default 20%) while unplugged: low battery notification, once per discharge cycle.
 - [ ] Toggle Low Power Mode on: low power notification.
 - [ ] Debug ▸ Fake charging and Fake low battery show notifications.
@@ -71,9 +71,10 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] Launch at login: enable, log out/in, app starts (ad-hoc signed; may require the app to be in /Applications).
 
 ## 8. Diagnostics and permissions (criterion 5)
-- [ ] Diagnostics lists event tap, DisplayServices, MediaRemote helper, AppleScript fallback, Accessibility, Automation.
+- [ ] Diagnostics lists rows "Event tap", "Accessibility", "DisplayServices", "MediaRemote helper", "AppleScript fallback", and the Automation permission.
+- [ ] DisplayServices unavailable (brightness keys passed through, row shows "Unavailable; brightness keys are not replaced"): covered by code review only, not manually testable.
 - [ ] Diagnostics refreshes when the window is reopened/focused and after permission changes.
-- [ ] "Open Settings…" buttons open the correct System Settings panes (Accessibility, Automation).
+- [ ] "Open Settings…" buttons (Event tap, Accessibility, AppleScript fallback/Automation rows) open the correct System Settings panes (Accessibility, Automation).
 - [ ] Revoke Accessibility while running: HUD degrades to the system OSD, no crash.
 - [ ] After rebuilding, Accessibility must be re-granted (expected with ad-hoc signing; not a bug).
 
@@ -82,5 +83,7 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] `scripts/build.sh` produces `build/Eeeiland.app`.
 - [ ] `codesign --verify --strict build/Eeeiland.app` succeeds.
 - [ ] `grep -riE "licen[cs]e|trial|telemetry|sparkle" Sources BundleSupport scripts` prints nothing.
+
+Note: `MediaKeyTap tapCreate failed (Accessibility permission missing?)` log lines (repeating every ~2 s) are expected while Accessibility is not granted.
 
 Record any failing item as a follow-up issue; do not mark M1 done with failures.
