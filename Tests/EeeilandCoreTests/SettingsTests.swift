@@ -15,4 +15,11 @@ struct SettingsTests {
         let s = Settings.load(from: d)
         #expect(s.displayChoice == .builtIn && s.hoverDelay == 2 && s.lowBatteryThreshold == 0.05)
     }
+    @Test func nonFiniteValuesFallBackToDefaults() {
+        let d = defaults()
+        d.set(Double.nan, forKey: SettingsKey.hoverDelay.rawValue)
+        d.set(Double.infinity, forKey: SettingsKey.lowBatteryThreshold.rawValue)
+        let s = Settings.load(from: d)
+        #expect(s.hoverDelay == Settings().hoverDelay && s.lowBatteryThreshold == Settings().lowBatteryThreshold)
+    }
 }

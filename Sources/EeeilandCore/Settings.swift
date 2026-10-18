@@ -26,10 +26,10 @@ public struct Settings: Equatable, Sendable {
         s.enableHUD = defaults.object(forKey: SettingsKey.enableHUD.rawValue) as? Bool ?? s.enableHUD
         s.enableNowPlaying = defaults.object(forKey: SettingsKey.enableNowPlaying.rawValue) as? Bool ?? s.enableNowPlaying
         s.enableBattery = defaults.object(forKey: SettingsKey.enableBattery.rawValue) as? Bool ?? s.enableBattery
-        if let delay = defaults.object(forKey: SettingsKey.hoverDelay.rawValue) as? Double {
+        if let delay = defaults.object(forKey: SettingsKey.hoverDelay.rawValue) as? Double, delay.isFinite {
             s.hoverDelay = min(max(delay, 0), 2)
         }
-        if let threshold = defaults.object(forKey: SettingsKey.lowBatteryThreshold.rawValue) as? Double {
+        if let threshold = defaults.object(forKey: SettingsKey.lowBatteryThreshold.rawValue) as? Double, threshold.isFinite {
             s.lowBatteryThreshold = min(max(threshold, 0.05), 0.5)
         }
         if let raw = defaults.string(forKey: SettingsKey.displayChoice.rawValue),
