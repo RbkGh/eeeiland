@@ -95,8 +95,9 @@ final class HUDManager {
             audio.setMuted(next.muted)
             engine.present(.volume(level: next.level, muted: next.muted), duration: Durations.hud)
         case .brightnessUp, .brightnessDown:
+            guard let current = brightness.brightness() else { return false }
             guard event.isDown else { return true }
-            let level = LevelStep.stepped(brightness.brightness() ?? 0, up: event.key == .brightnessUp,
+            let level = LevelStep.stepped(current, up: event.key == .brightnessUp,
                                           fine: event.isFine)
             brightness.setBrightness(level)
             engine.present(.brightness(level: level), duration: Durations.hud)
