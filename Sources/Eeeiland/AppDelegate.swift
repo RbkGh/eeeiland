@@ -1,5 +1,7 @@
 import AppKit
 import SwiftUI
+import ServiceManagement
+import os
 import EeeilandCore
 import EeeilandSystem
 
@@ -13,6 +15,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hud: HUDManager?
     private var media: MediaManager?
     private var battery: BatteryManager?
+    private var presenter: NowPlayingPresenter?
+    private let windows = WindowPresenter()
+    private let log = Logger(subsystem: "com.eeeiland.app", category: "AppDelegate")
 
     /// Constructed from top-level `main.swift`; all real setup happens on the main actor in
     /// `applicationDidFinishLaunching`.
@@ -33,8 +38,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         self.settings = settings
         self.engine = engine
+        self.presenter = presenter
         self.coordinator = coordinator
-        let statusMenu = StatusMenu()
+        let statusMenu = StatusMenu(
+            openSettings: { [weak self] in
+                guard let self, let settings = self.settings else { return }
+                self.windows.show(title: "Eeeiland Settings", content: SettingsView(store: settings))
+            },
+            openDiagnostics: { [weak self] in
+                guard let self, let hud = self.hud, let media = self.media else { return }
+                self.windows.show(title: "Eeeiland Diagnostics",
+                                  content: DiagnosticsView(model: DiagnosticsModel(hud: hud, media: media)))
+            })
         self.statusMenu = statusMenu
 
         let hud = HUDManager(engine: engine, tap: MediaKeyTap(), audio: AudioOutput(),
@@ -44,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusMenu.addDebugItem("Fake volume") { [weak hud] in hud?.showFakeVolume() }
         statusMenu.addDebugItem("Fake brightness") { [weak hud] in hud?.showFakeBrightness() }
 
-        media.start()
+        if settings.settings.enableNowPlaying { media.start() }
         self.media = media
         statusMenu.addDebugItem("Fake track") { [weak media] in
             media?.injectFake(Track(title: "Fake Track With A Fairly Long Title", artist: "Eeeiland",
@@ -57,5 +72,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.battery = battery
         statusMenu.addDebugItem("Fake charging") { [weak battery] in battery?.fakeCharging() }
         statusMenu.addDebugItem("Fake low battery") { [weak battery] in battery?.fakeLowBattery() }
+
+        let actual = SMAppService.mainApp.status == .enabled
+        if settings.settings.launchAtLogin != actual { settings.settings.launchAtLogin = actual }
+        settings.onChange = { [weak self] old, new in self?.settingsChanged(from: old, to: new) }
+    }
+
+    private func settingsChanged(from old: EeeilandCore.Settings, to new: EeeilandCore.Settings) {
+        if new.displayChoice != old.displayChoice || new.hideFromScreenCapture != old.hideFromScreenCapture {
+            coordinator?.rebuild()
+        }
+        if new.hoverDelay != old.hoverDelay { engine?.hoverDelay = new.hoverDelay }
+        if new.enableNowPlaying != old.enableNowPlaying {
+            if new.enableNowPlaying {
+                media?.start()
+            } else {
+                presenter?.update(nil)
+                media?.stop()
+            }
+        }
+        if new.launchAtLogin != old.launchAtLogin { applyLaunchAtLogin(new.launchAtLogin) }
+    }
+
+    private func applyLaunchAtLogin(_ wanted: Bool) {
+        let service = SMAppService.mainApp
+        do {
+            if wanted { try service.register() } else { try service.unregister() }
+        } catch {
+            log.error("Launch at login change failed: \(error.localizedDescription, privacy: .public)")
+        }
+        let actual = service.status == .enabled
+        if let settings, settings.settings.launchAtLogin != actual { settings.settings.launchAtLogin = actual }
     }
 }

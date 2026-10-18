@@ -9,10 +9,12 @@ final class StatusMenu {
     private let debugParent = NSMenuItem(title: "Debug", action: nil, keyEquivalent: "")
     private(set) var debugItems: [NSMenuItem] = []
 
-    init() {
+    init(openSettings: @escaping () -> Void, openDiagnostics: @escaping () -> Void) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "capsule.fill", accessibilityDescription: "Eeeiland")
 
+        menu.addItem(ClosureMenuItem(title: "Settings…", handler: openSettings))
+        menu.addItem(ClosureMenuItem(title: "Diagnostics…", handler: openDiagnostics))
         debugParent.submenu = debugMenu
         debugParent.isHidden = true
         menu.addItem(debugParent)
