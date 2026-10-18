@@ -75,7 +75,8 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] DisplayServices unavailable (brightness keys passed through, row shows "Unavailable; brightness keys are not replaced"): covered by code review only, not manually testable.
 - [ ] Diagnostics refreshes when the window is reopened/focused and after permission changes.
 - [ ] "Open Settings…" buttons (Event tap, Accessibility, AppleScript fallback/Automation rows) open the correct System Settings panes (Accessibility, Automation).
-- [ ] Revoke Accessibility while running: HUD degrades to the system OSD, no crash.
+- [ ] Revoke Accessibility while running: HUD degrades to the system OSD within ~2 s, no crash; Diagnostics "Event tap" shows "Not installed".
+- [ ] Re-grant Accessibility while still running (no relaunch): within ~2 s the log shows `media key tap installed` and the Eeeiland HUD replaces the system OSD again.
 - [ ] After rebuilding, Accessibility must be re-granted (expected with ad-hoc signing; not a bug).
 
 ## 9. Build and tests (criterion 6)
@@ -83,7 +84,5 @@ Build output: `build/Eeeiland.app` (ad-hoc signed). Live log:
 - [ ] `scripts/build.sh` produces `build/Eeeiland.app`.
 - [ ] `codesign --verify --strict build/Eeeiland.app` succeeds.
 - [ ] `grep -riE "licen[cs]e|trial|telemetry|sparkle" Sources BundleSupport scripts` prints nothing.
-
-Note: `MediaKeyTap tapCreate failed (Accessibility permission missing?)` log lines (repeating every ~2 s) are expected while Accessibility is not granted.
 
 Record any failing item as a follow-up issue; do not mark M1 done with failures.

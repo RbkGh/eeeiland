@@ -9,6 +9,7 @@ public protocol MediaKeyTapping: AnyObject {
     var handler: ((MediaKeyEvent) -> Bool)? { get set }
     @discardableResult func start() -> Bool
     func stop()
+    /// True while the tap exists, is enabled and the process is still trusted for Accessibility.
     var isRunning: Bool { get }
 }
 
@@ -18,12 +19,17 @@ public final class MediaKeyTap: MediaKeyTapping {
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private let log = Logger(subsystem: "com.eeeiland.app", category: "MediaKeyTap")
+    /// Whether the last `start()` failed to create the tap; failures are logged at error level once per change.
+    private var lastCreateFailed = false
 
     public init() {}
 
     deinit { stop() }
 
-    public var isRunning: Bool { tap != nil }
+    public var isRunning: Bool {
+        guard let tap else { return false }
+        return CGEvent.tapIsEnabled(tap: tap) && AXIsProcessTrusted()
+    }
 
     @discardableResult
     public func start() -> Bool {
@@ -37,9 +43,15 @@ public final class MediaKeyTap: MediaKeyTapping {
         guard let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
                                            options: .defaultTap, eventsOfInterest: CGEventMask(1 << 14),
                                            callback: callback, userInfo: userInfo) else {
-            log.error("tapCreate failed (Accessibility permission missing?)")
+            if lastCreateFailed {
+                log.debug("tapCreate failed again")
+            } else {
+                log.error("tapCreate failed (Accessibility permission missing?)")
+                lastCreateFailed = true
+            }
             return false
         }
+        lastCreateFailed = false
         let src = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0)
         guard let src else {
             CFMachPortInvalidate(port)
@@ -65,7 +77,15 @@ public final class MediaKeyTap: MediaKeyTapping {
     fileprivate func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         let passThrough = Unmanaged.passUnretained(event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            // A timeout is transient: re-enable. Anything else (user input, revoked Accessibility, a
+            // re-enable that didn't stick) tears the tap down; the owner sees `isRunning == false`
+            // and recreates it once permission is back.
+            if type == .tapDisabledByTimeout, let tap {
+                CGEvent.tapEnable(tap: tap, enable: true)
+                if CGEvent.tapIsEnabled(tap: tap) && AXIsProcessTrusted() { return passThrough }
+            }
+            log.notice("event tap disabled (type \(type.rawValue)); tearing down")
+            stop()
             return passThrough
         }
         guard let ns = NSEvent(cgEvent: event), ns.subtype.rawValue == 8,

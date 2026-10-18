@@ -33,13 +33,12 @@ final class HUDManager {
             guard let self else { return false }
             return MainActor.assumeIsolated { self.handle(event) }
         }
-        if attemptStart() { return }
+        attemptStart()
+        // Health check every 2 s: retries until the tap can be created and recreates it if it is torn
+        // down or stops working (e.g. Accessibility revoked and later re-granted while running).
         retryTimer?.invalidate()
         let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                if self.attemptStart() { self.cancelRetry() }
-            }
+            MainActor.assumeIsolated { self?.checkTap() }
         }
         RunLoop.main.add(timer, forMode: .common)
         retryTimer = timer
@@ -60,11 +59,21 @@ final class HUDManager {
         engine.present(.brightness(level: Double.random(in: 0...1)), duration: Durations.hud)
     }
 
-    private func attemptStart() -> Bool {
-        let ok = tap.start()
+    private func checkTap() {
+        guard !tap.isRunning else { return }
+        if isTapInstalled {
+            log.notice("media key tap stopped working; recreating")
+            tap.stop()
+            isTapInstalled = false
+        }
+        attemptStart()
+    }
+
+    private func attemptStart() {
+        let ok = tap.start() && tap.isRunning
+        if !ok { tap.stop() }
         isTapInstalled = ok
         if ok { log.info("media key tap installed") }
-        return ok
     }
 
     private func cancelRetry() {
