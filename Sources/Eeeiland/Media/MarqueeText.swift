@@ -11,15 +11,21 @@ struct MarqueeText: View {
     @State private var textWidth: CGFloat = 0
 
     var body: some View {
-        // The hidden label gives the line its height and reports the text's natural width.
-        label
+        // The hidden, truncatable base takes the proposed width (so the marquee never widens its
+        // container) and gives the line its height. The natural width is measured in a background,
+        // which does not feed back into layout.
+        Text(text).font(font).lineLimit(1)
             .hidden()
-            .background(GeometryReader { proxy in
-                Color.clear
-                    .onAppear { textWidth = proxy.size.width }
-                    .onChange(of: proxy.size.width) { _, width in textWidth = width }
-            })
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background(alignment: .leading) {
+                label
+                    .hidden()
+                    .background(GeometryReader { proxy in
+                        Color.clear
+                            .onAppear { textWidth = proxy.size.width }
+                            .onChange(of: proxy.size.width) { _, width in textWidth = width }
+                    })
+            }
             .overlay(alignment: .leading) {
                 GeometryReader { geo in
                     Group {
