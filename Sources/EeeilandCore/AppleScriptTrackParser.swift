@@ -15,6 +15,7 @@ public enum AppleScriptTrackParser {
     }
 
     private static func number(_ s: String) -> TimeInterval {
-        Double(s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) ?? 0
+        let value = Double(s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) ?? 0
+        return value.isFinite ? value : 0
     }
 }

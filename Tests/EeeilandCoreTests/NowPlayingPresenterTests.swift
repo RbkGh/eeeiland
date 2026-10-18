@@ -24,4 +24,20 @@ import Foundation
         p.update(track("a")); s.advance(by: 5); #expect(e.presentation.content == .live(.playing))
     }
     @Test func nilEndsImmediately() { p.update(track("a")); s.advance(by: 2); p.update(nil); #expect(e.presentation.content == .idle) }
+    @Test func pausedRepeatedAfterIdleStaysIdle() {
+        p.update(track("a")); s.advance(by: 2); p.update(track("a", playing: false)); s.advance(by: 5)
+        #expect(e.presentation.content == .idle)
+        p.update(track("a", playing: false)); #expect(e.presentation.content == .idle)
+        s.advance(by: 10); #expect(e.presentation.content == .idle)
+    }
+    @Test func playAfterIdleExpiryRestoresLive() {
+        p.update(track("a")); s.advance(by: 2); p.update(track("a", playing: false)); s.advance(by: 5)
+        p.update(track("a", playing: false)); p.update(track("a"))
+        #expect(e.presentation.content == .live(.playing))
+    }
+    @Test func nilCancelsPendingIdle() {
+        p.update(track("a")); s.advance(by: 2); p.update(track("a", playing: false)); p.update(nil)
+        p.update(track("a")); #expect(e.presentation.content == .quickPeek(.playing))
+        s.advance(by: 10); #expect(e.presentation.content == .live(.playing))
+    }
 }
