@@ -5,14 +5,21 @@ import EeeilandCore
 import EeeilandShared
 import EeeilandSystem
 
-/// Owns the now-playing source: the MediaRemote XPC helper, or AppleScript polling of Music/Spotify
-/// when the helper stays silent or its connection is invalidated. All observable state, the presenter
-/// and the engine are touched on the main actor only; AppleScript runs on one serial background queue.
+/// Owns the now-playing sources: the MediaRemote XPC helper and AppleScript polling of Music/Spotify.
+/// Polling runs whenever the helper has no track to offer: it never pushed (first-info timeout or
+/// invalidated connection) or its most recent push was nil. A non-nil helper push always wins.
+/// All observable state, the presenter and the engine are touched on the main actor only;
+/// AppleScript runs on one serial background queue.
 @MainActor
 @Observable
 final class MediaManager: NSObject, NowPlayingClientProtocol {
+    /// Where the published track came from; decides where commands go.
+    private enum Source { case none, helper, fallback, fake }
+
     private(set) var track: Track?
+    /// Has received a push on a live connection.
     private(set) var isHelperConnected = false
+    /// AppleScript polling is running.
     private(set) var isFallbackActive = false
 
     @ObservationIgnored private let engine: NotchEngine
@@ -28,6 +35,11 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     @ObservationIgnored private var restartTimer: DispatchWorkItem?
     @ObservationIgnored private var pollTimer: Timer?
     @ObservationIgnored private var isPollInFlight = false
+    /// The helper is considered unavailable (no push within the first-info window, or invalidated).
+    @ObservationIgnored private var helperUnavailable = false
+    /// The helper's most recent push was nil (or it has not pushed yet).
+    @ObservationIgnored private var helperLastPushNil = true
+    @ObservationIgnored private var source = Source.none
     /// A debug track injected via `injectFake`; it survives nil updates until a real track arrives.
     @ObservationIgnored private var fake: Track?
 
@@ -43,7 +55,7 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     // MARK: Lifecycle
 
     func start() {
-        guard connection == nil, !isFallbackActive else { return }
+        guard connection == nil, !helperUnavailable else { return }
         engine.onAction = { [weak self] action in
             guard let self, self.track != nil else { return }
             switch action {
@@ -77,27 +89,26 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
         cancelFirstInfoTimer()
         restartTimer?.cancel()
         restartTimer = nil
-        stopPolling()
         if let connection {
             self.connection = nil
             (connection.remoteObjectProxy as? NowPlayingHelperProtocol)?.stop()
             connection.invalidate()
         }
         isHelperConnected = false
-        isFallbackActive = false
+        helperUnavailable = false
+        helperLastPushNil = true
+        updatePolling(reason: "stopped")
         fake = nil
-        track = nil
-        presenter.update(nil)
+        publish(nil, from: .none)
     }
 
     // MARK: Commands
 
     func send(_ c: MediaCommand) {
-        if fake != nil {
-            applyToFake(c)
-        } else if isHelperConnected, let helper {
-            helper.send(command: c.rawValue)
-        } else {
+        switch route {
+        case .fake: applyToFake(c)
+        case .helper: helper?.send(command: c.rawValue)
+        case .fallback, .none:
             let script = ConfinedScript(appleScript)
             appleScriptQueue.async { script.value.send(c) }
         }
@@ -105,15 +116,25 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
 
     func seek(to seconds: TimeInterval) {
         guard seconds.isFinite else { return }
-        if var fake {
+        switch route {
+        case .fake:
+            guard var fake else { return }
             fake.elapsed = max(0, min(seconds, fake.duration))
             fake.timestamp = Date()
             inject(fake)
-        } else if isHelperConnected, let helper {
-            helper.seek(to: seconds)
-        } else {
+        case .helper: helper?.seek(to: seconds)
+        case .fallback, .none:
             let script = ConfinedScript(appleScript)
             appleScriptQueue.async { script.value.seek(to: seconds) }
+        }
+    }
+
+    /// Commands go to AppleScript only for a fallback track (or when there is no helper connection).
+    private var route: Source {
+        switch source {
+        case .fake: return .fake
+        case .fallback: return .fallback
+        case .helper, .none: return connection != nil ? .helper : .fallback
         }
     }
 
@@ -143,15 +164,20 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
         guard connection != nil else { return }
         cancelFirstInfoTimer()
         backoff.reset()
+        helperUnavailable = false
         if !isHelperConnected {
             isHelperConnected = true
-            if isFallbackActive {
-                stopPolling()
-                isFallbackActive = false
-            }
-            log.info("now playing source: MediaRemote helper connected (first push \(info == nil ? "nil" : "track", privacy: .public))")
+            log.info("MediaRemote helper connected (first push \(info == nil ? "nil" : "track", privacy: .public))")
         }
-        apply(info.map(Self.track(from:)))
+        helperLastPushNil = info == nil
+        if let info {
+            updatePolling(reason: "helper pushed a track")
+            apply(Self.track(from: info), from: .helper)
+        } else {
+            updatePolling(reason: "helper pushed nil")
+            // Keep a track that polling already supplied; otherwise the helper's nil clears the notch.
+            if source != .fallback { apply(nil, from: .none) }
+        }
     }
 
     private static func track(from info: NowPlayingInfo) -> Track {
@@ -166,7 +192,8 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.firstInfoTimer = nil
-                self.switchToFallback(reason: "no helper info within \(Durations.helperFirstInfo) s")
+                self.helperUnavailable = true
+                self.updatePolling(reason: "no helper info within \(Durations.helperFirstInfo) s")
             }
         }
         firstInfoTimer = item
@@ -182,6 +209,8 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
         guard let interrupted, interrupted === connection else { return }
         cancelFirstInfoTimer()
         isHelperConnected = false
+        // Polling that was already running keeps running across the restart.
+        helperUnavailable = isFallbackActive
         let delay = backoff.next()
         log.info("helper connection interrupted; restarting in \(delay, privacy: .public) s")
         restartTimer?.cancel()
@@ -200,30 +229,35 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     private func connectionInvalidated(_ invalidated: NSXPCConnection?) {
         guard let invalidated, invalidated === connection else { return }
         connection = nil
+        cancelFirstInfoTimer()
         restartTimer?.cancel()
         restartTimer = nil
-        switchToFallback(reason: "helper connection invalidated")
+        isHelperConnected = false
+        helperUnavailable = true
+        helperLastPushNil = true
+        updatePolling(reason: "helper connection invalidated")
     }
 
     // MARK: AppleScript fallback
 
-    private func switchToFallback(reason: String) {
-        cancelFirstInfoTimer()
-        isHelperConnected = false
-        guard !isFallbackActive else { return }
-        isFallbackActive = true
-        log.info("now playing source: AppleScript fallback (\(reason, privacy: .public))")
-        let timer = Timer(timeInterval: Durations.appleScriptPoll, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.poll() }
+    /// Starts or stops polling to match the helper's state; logs each switch.
+    private func updatePolling(reason: String) {
+        let wanted = isHelperConnected ? helperLastPushNil : helperUnavailable
+        guard wanted != isFallbackActive else { return }
+        isFallbackActive = wanted
+        if wanted {
+            log.info("AppleScript fallback polling started (\(reason, privacy: .public))")
+            let timer = Timer(timeInterval: Durations.appleScriptPoll, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.poll() }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            pollTimer = timer
+            poll()
+        } else {
+            log.info("AppleScript fallback polling stopped (\(reason, privacy: .public))")
+            pollTimer?.invalidate()
+            pollTimer = nil
         }
-        RunLoop.main.add(timer, forMode: .common)
-        pollTimer = timer
-        poll()
-    }
-
-    private func stopPolling() {
-        pollTimer?.invalidate()
-        pollTimer = nil
     }
 
     private func poll() {
@@ -236,8 +270,9 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     self.isPollInFlight = false
+                    // A helper track that arrived meanwhile stopped polling and wins.
                     guard self.isFallbackActive else { return }
-                    self.apply(polled)
+                    self.apply(polled, from: polled == nil ? .none : .fallback)
                 }
             }
         }
@@ -245,21 +280,22 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
 
     // MARK: State
 
-    /// Entry point for every source update.
-    private func apply(_ reported: Track?) {
+    /// Entry point for every source update. A fake track ignores nil updates.
+    private func apply(_ reported: Track?, from origin: Source) {
         if fake != nil {
             guard reported != nil else { return }
             fake = nil
         }
-        publish(reported)
+        publish(reported, from: origin)
     }
 
     private func inject(_ t: Track) {
         fake = t
-        publish(t)
+        publish(t, from: .fake)
     }
 
-    private func publish(_ t: Track?) {
+    private func publish(_ t: Track?, from origin: Source) {
+        source = t == nil ? .none : origin
         let visible = settings.settings.enableNowPlaying ? t : nil
         track = visible
         presenter.update(visible)

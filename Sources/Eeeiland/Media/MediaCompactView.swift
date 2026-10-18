@@ -42,7 +42,7 @@ struct ArtworkView: View {
 
     var body: some View {
         Group {
-            if let data, let image = NSImage(data: data) {
+            if let data, let image = ArtworkImage.decoded(data) {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
                 ZStack {
@@ -55,6 +55,19 @@ struct ArtworkView: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
+
+/// Decoded artwork, cached by its data so views don't decode on every body evaluation.
+@MainActor
+enum ArtworkImage {
+    private static var cache: (data: Data, image: NSImage?)?
+
+    static func decoded(_ data: Data) -> NSImage? {
+        if let cache, cache.data == data { return cache.image }
+        let image = NSImage(data: data)
+        cache = (data, image)
+        return image
     }
 }
 
