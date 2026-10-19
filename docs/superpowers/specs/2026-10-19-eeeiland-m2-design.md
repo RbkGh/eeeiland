@@ -34,7 +34,7 @@ Everything from the M1 spec still applies: no licensing, no telemetry, no third-
 - Permission: macOS asks for audio-capture consent on first tap creation; Info.plist gets `NSAudioCaptureUsageDescription` = "Eeeiland shows a live waveform of the audio that is playing." Creation failure is reported with its `OSStatus`; nothing crashes.
 
 ### 2.2 Analysis (EeeilandCore, pure and tested)
-- `SpectrumAnalyzer(sampleRate:bandCount:fftSize: 1024)`: Hann window → real FFT (Accelerate `vDSP.FFT`, which is Foundation-adjacent; Accelerate is allowed in Core for this file — **author's call**, it's pure math with no system services) → magnitudes → `bandCount` log-spaced bands between 60 Hz and 12 kHz → each band's RMS in dB, mapped linearly from -60 dB…0 dB to 0…1 and clamped.
+- `SpectrumAnalyzer(sampleRate:bandCount:fftSize: 1024)`: Hann window → real FFT (Accelerate `vDSP.FFT`, which is Foundation-adjacent; Accelerate is allowed in Core for this file — **author's call**, it's pure math with no system services) → magnitudes → `bandCount` log-spaced bands between 60 Hz and 12 kHz → each band's peak bin magnitude, normalized so a full-scale sine reads 0 dB, in dB mapped linearly from -60 dB…0 dB to 0…1 and clamped.
 - `BandSmoother(attack: 0.6, decay: 0.15)`: per frame, `level += (target - level) * (target > level ? attack : decay)`.
 - Analysis runs at 30 Hz on a utility queue reading the latest 1024 samples from the ring buffer; results are published to the main actor.
 - Band count is 4 (matches the M1 compact bars).
@@ -77,5 +77,5 @@ Capture is wanted when **all** hold: the live-waveform setting is on; the presen
 Per-app audio isolation; waveform in the expanded player; a persistent "AirPods connected" live activity; low AirPods battery warnings; ear detection; device switching; showing the case battery; sounds; haptics.
 
 ## 6. Testing
-- **Unit:** spectrum bands (silence → all 0; a 1 kHz sine lands in the band containing 1 kHz with the highest value; full-scale noise → all bands > 0.5), smoother attack/decay, waveform policy (wanted/unwanted/grace/cancel), device classification (product ID, name, class fallbacks), battery text, device presenter (initial snapshot ignored, battery wait, flap suppression, disconnect hold), settings round-trip for the new keys.
+- **Unit:** spectrum bands (silence → all 0; a 1 kHz sine lands in the band containing 1 kHz with the highest value; 100 Hz + 5 kHz sines → bands 0 and 3 exceed bands 1 and 2), smoother attack/decay, waveform policy (wanted/unwanted/grace/cancel), device classification (product ID, name, class fallbacks), battery text, device presenter (initial snapshot ignored, battery wait, flap suppression, disconnect hold), settings round-trip for the new keys.
 - **Manual** (append to `docs/testing/m1-manual.md` as an M2 section, or a new `docs/testing/m2-manual.md`): waveform with Music/Spotify/YouTube, capture consent prompt and denial, AirPods connect/disconnect with battery, a Bluetooth keyboard/mouse, flapping, devices present at launch, Diagnostics rows, settings toggles live.
