@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hud: HUDManager?
     private var media: MediaManager?
     private var battery: BatteryManager?
+    private var devices: DeviceManager?
     private var waveform: WaveformManager?
     private var presenter: NowPlayingPresenter?
     private var diagnostics: DiagnosticsModel?
@@ -81,6 +82,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusMenu.addDebugItem("Fake charging") { [weak battery] in battery?.fakeCharging() }
         statusMenu.addDebugItem("Fake low battery") { [weak battery] in battery?.fakeLowBattery() }
 
+        let devices = DeviceManager(engine: engine, monitor: BluetoothMonitor(), settings: settings)
+        devices.start()
+        self.devices = devices
+        statusMenu.addDebugItem("Fake AirPods connected") { [weak devices] in devices?.fakeConnect() }
+        statusMenu.addDebugItem("Fake AirPods disconnected") { [weak devices] in devices?.fakeDisconnect() }
+
         let actual = SMAppService.mainApp.status == .enabled
         if settings.settings.launchAtLogin != actual { settings.settings.launchAtLogin = actual }
         settings.onChange = { [weak self] old, new in self?.settingsChanged(from: old, to: new) }
@@ -99,6 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 media?.stop()
             }
         }
+        if new.enableDeviceNotifications != old.enableDeviceNotifications { devices?.settingsChanged() }
         if new.enableLiveWaveform != old.enableLiveWaveform { waveform?.settingsChanged() }
         if new.launchAtLogin != old.launchAtLogin, !isReconcilingLaunchAtLogin { applyLaunchAtLogin(new.launchAtLogin) }
     }
