@@ -10,7 +10,7 @@ public protocol AudioTapping: AnyObject {
     var isRunning: Bool { get }
     /// nil after a successful start.
     var lastError: OSStatus? { get }
-    /// noErr on success; idempotent.
+    /// noErr on success; idempotent. `start()` and `stop()` are main-thread only.
     @discardableResult func start() -> OSStatus
     /// Idempotent, tolerates partial setup.
     func stop()
@@ -94,13 +94,16 @@ public final class AudioTap: AudioTapping {
             return fail("read default output device UID", kAudioHardwareUnspecifiedError)
         }
 
-        // 4. Private aggregate device.
+        // 4. Private aggregate device, tap-only: no sub-device list, so the input buffer list
+        //    carries exactly the tap's channels and never a sub-device's mic input (a headset
+        //    as default output would otherwise add its mic). Verified: the IO proc runs and the
+        //    aggregate's input layout matches the tap format's mChannelsPerFrame. The main
+        //    sub-device key stays to name the default output as the clock reference.
         let composition: [String: Any] = [
             kAudioAggregateDeviceNameKey: "Eeeiland Tap",
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceMainSubDeviceKey: outputUID,
-            kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: outputUID]],
             kAudioAggregateDeviceTapListKey: [[kAudioSubTapUIDKey: tapUID,
                                                kAudioSubTapDriftCompensationKey: true]],
             kAudioAggregateDeviceTapAutoStartKey: true,
