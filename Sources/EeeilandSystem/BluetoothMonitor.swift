@@ -37,9 +37,9 @@ public final class BluetoothMonitor: NSObject, BluetoothMonitoring {
 
     public override init() { super.init() }
 
-    deinit { stop() }
+    deinit { unregisterAll() }
 
-    /// Must be called on the main thread: IOBluetooth delivers callbacks on the registering thread's run loop.
+    /// Must be called on the main thread: IOBluetooth delivers notifications on an IOBluetooth-owned thread; the callbacks below hop to main.
     public func start() -> [BluetoothDevice] {
         dispatchPrecondition(condition: .onQueue(.main))
         stop()
@@ -55,6 +55,7 @@ public final class BluetoothMonitor: NSObject, BluetoothMonitoring {
 
     /// Idempotent: replaces any existing disconnect token for the device's address.
     private func trackDisconnect(_ device: IOBluetoothDevice) {
+        dispatchPrecondition(condition: .onQueue(.main))
         guard let address = device.addressString else { return }
         disconnectTokens.removeValue(forKey: address)?.unregister()
         if let token = device.register(forDisconnectNotification: self,
@@ -68,6 +69,11 @@ public final class BluetoothMonitor: NSObject, BluetoothMonitoring {
     var trackedDisconnectCount: Int { disconnectTokens.count }
 
     public func stop() {
+        dispatchPrecondition(condition: .onQueue(.main))
+        unregisterAll()
+    }
+
+    private func unregisterAll() {
         connectToken?.unregister()
         connectToken = nil
         for token in disconnectTokens.values { token.unregister() }
@@ -79,15 +85,24 @@ public final class BluetoothMonitor: NSObject, BluetoothMonitoring {
         return Self.battery(of: device)
     }
 
-    // MARK: - Callbacks (delivered on the main run loop)
+    // MARK: - Callbacks (IOBluetooth delivers off main; each hops to main first)
 
     @objc private func deviceConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
-        guard device.addressString != nil else { return }
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.deviceConnected(note, device: device) }
+            return
+        }
+        guard connectToken != nil, device.addressString != nil else { return }
         trackDisconnect(device)
         onConnect?(snapshot(device))
     }
 
     @objc private func deviceDisconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.deviceDisconnected(note, device: device) }
+            return
+        }
+        guard connectToken != nil else { return } // stopped: tokens are already unregistered
         guard let address = device.addressString else { note.unregister(); return }
         disconnectTokens.removeValue(forKey: address)?.unregister()
         onDisconnect?(snapshot(device))
