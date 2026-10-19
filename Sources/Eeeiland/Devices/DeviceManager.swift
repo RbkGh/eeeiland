@@ -25,11 +25,13 @@ final class DeviceManager {
                                         batteryReader: { monitor.battery(address: $0) })
         presenter.isEnabled = settings.settings.enableDeviceNotifications
         self.presenter = presenter
+        // IOBluetooth may call back off the main queue; hop (never assume) before touching the presenter.
+        // Async hopping also lets the seed below land before any connect callback is processed.
         monitor.onConnect = { [weak presenter] device in
-            MainActor.assumeIsolated { presenter?.connected(device) }
+            DispatchQueue.main.async { MainActor.assumeIsolated { presenter?.connected(device) } }
         }
         monitor.onDisconnect = { [weak presenter] device in
-            MainActor.assumeIsolated { presenter?.disconnected(device) }
+            DispatchQueue.main.async { MainActor.assumeIsolated { presenter?.disconnected(device) } }
         }
         let initial = monitor.start()
         presenter.seed(initial)
