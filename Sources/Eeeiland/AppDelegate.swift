@@ -53,8 +53,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.windows.show(title: "Eeeiland Settings", content: SettingsView(store: settings))
             },
             openDiagnostics: { [weak self] in
-                guard let self, let hud = self.hud, let media = self.media else { return }
-                let model = self.diagnostics ?? DiagnosticsModel(hud: hud, media: media)
+                guard let self, let hud = self.hud, let media = self.media,
+                      let waveform = self.waveform else { return }
+                let model = self.diagnostics ?? DiagnosticsModel(hud: hud, media: media, waveform: waveform)
                 self.diagnostics = model
                 self.windows.show(title: "Eeeiland Diagnostics", content: DiagnosticsView(model: model),
                                   onShow: { model.start() }, onClose: { model.stop() })

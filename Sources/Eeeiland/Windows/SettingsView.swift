@@ -10,6 +10,8 @@ struct SettingsView: View {
                 Toggle("Volume and brightness HUD", isOn: $store.settings.enableHUD)
                 Toggle("Now Playing", isOn: $store.settings.enableNowPlaying)
                 Toggle("Battery notifications", isOn: $store.settings.enableBattery)
+                Toggle("Live waveform", isOn: $store.settings.enableLiveWaveform)
+                Toggle("Device notifications", isOn: $store.settings.enableDeviceNotifications)
             }
             Section("Behavior") {
                 LabeledContent("Hover delay") {

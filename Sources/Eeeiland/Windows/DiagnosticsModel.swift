@@ -18,6 +18,7 @@ final class DiagnosticsModel {
 
     @ObservationIgnored private let hud: HUDManager
     @ObservationIgnored private let media: MediaManager
+    @ObservationIgnored private let waveform: WaveformManager
     @ObservationIgnored private var timer: Timer?
     /// Last Automation result per target app (nil until the first probe finishes).
     @ObservationIgnored private var automation: [AutomationPermission]?
@@ -25,9 +26,10 @@ final class DiagnosticsModel {
     @ObservationIgnored private let automationQueue = DispatchQueue(label: "com.eeeiland.app.automation-probe",
                                                                     qos: .utility)
 
-    init(hud: HUDManager, media: MediaManager) {
+    init(hud: HUDManager, media: MediaManager, waveform: WaveformManager) {
         self.hud = hud
         self.media = media
+        self.waveform = waveform
         refresh()
     }
 
@@ -90,6 +92,8 @@ final class DiagnosticsModel {
                           detail: fallback ? "Active (uses Automation for Music and Spotify)" : "Not in use",
                           fix: nil),
             automationRow,
+            audioCaptureRow,
+            bluetoothRow,
         ]
     }
 
@@ -104,5 +108,34 @@ final class DiagnosticsModel {
         let denied = automation.contains(.denied)
         return DiagnosticRow(id: "automation", title: "Automation", ok: !denied, detail: detail,
                              fix: denied ? .automation : nil)
+    }
+
+    /// "Running" only means the tap is up; a denied System Audio Recording permission is undetectable
+    /// (the tap delivers silence), so this never claims audio is actually arriving.
+    private var audioCaptureRow: DiagnosticRow {
+        if waveform.isCapturing {
+            return DiagnosticRow(id: "audioCapture", title: "Audio capture", ok: true,
+                                 detail: "Running (tap active)", fix: nil)
+        }
+        if let status = waveform.lastError {
+            return DiagnosticRow(id: "audioCapture", title: "Audio capture", ok: false,
+                                 detail: "Failed (OSStatus \(status))", fix: .audioCapture)
+        }
+        return DiagnosticRow(id: "audioCapture", title: "Audio capture", ok: true,
+                             detail: "Not running (starts while media plays)", fix: nil)
+    }
+
+    private var bluetoothRow: DiagnosticRow {
+        switch BluetoothAuthorization.current() {
+        case .allowed:
+            return DiagnosticRow(id: "bluetooth", title: "Bluetooth", ok: true, detail: "Allowed", fix: nil)
+        case .denied:
+            return DiagnosticRow(id: "bluetooth", title: "Bluetooth", ok: false, detail: "Denied", fix: .bluetooth)
+        case .restricted:
+            return DiagnosticRow(id: "bluetooth", title: "Bluetooth", ok: false, detail: "Restricted", fix: .bluetooth)
+        case .notDetermined:
+            return DiagnosticRow(id: "bluetooth", title: "Bluetooth", ok: true, detail: "Not determined",
+                                 fix: .bluetooth)
+        }
     }
 }
