@@ -22,5 +22,7 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Eeeiland reads what Music and Spotify are playing when the system Now Playing source is unavailable.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Eeeiland shows a live waveform of the audio that is playing.</string>
 </dict>
 </plist>
