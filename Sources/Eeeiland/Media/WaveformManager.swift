@@ -6,15 +6,19 @@ import EeeilandSystem
 
 /// Drives the live waveform: starts the system audio tap while `WaveformPolicy` wants capture,
 /// analyzes the newest samples at `Durations.waveformFrame` on a utility queue and publishes the
-/// smoothed band levels on the main actor. `levels` is nil whenever capture is not running, so the
-/// bars fall back to their simulated animation.
+/// smoothed band levels on the main actor. `levels` is nil whenever capture is not running, or the
+/// tap has delivered only exact silence for `Durations.waveformSilence` (System Audio Recording not
+/// granted yet), so the bars fall back to their simulated animation.
 @MainActor
 @Observable
 final class WaveformManager {
-    /// Smoothed band levels in 0...1; nil while not capturing.
+    /// Smoothed band levels in 0...1; nil while not capturing or while no audio is received.
     private(set) var levels: [Double]?
     /// The tap is running and analysis is ticking.
     private(set) var isCapturing = false
+    /// False once the running tap has delivered only exact zeros for `Durations.waveformSilence`
+    /// (typically a denied or unanswered System Audio Recording permission); true again on real samples.
+    private(set) var receivingAudio = true
     var lastError: OSStatus? { tap.lastError }
 
     @ObservationIgnored private let engine: NotchEngine
@@ -42,10 +46,6 @@ final class WaveformManager {
     private static let fftSize = 1024
     private static let bandCount = 4
     private static let healthCheckInterval: TimeInterval = 1
-    /// Published levels are quantized so silence (or a steady signal) stops invalidating the view.
-    nonisolated private static let levelStep = 1.0 / 64
-    /// Matches the bars' minimum height fraction; levels below it look identical.
-    nonisolated private static let displayFloor = 0.15
 
     init(engine: NotchEngine, tap: AudioTapping, settings: SettingsStore) {
         self.engine = engine
@@ -120,22 +120,35 @@ final class WaveformManager {
         analyzedSampleRate = rate
         let analysis = self.analysis
         // Same serial queue as the timer handler, so the reset lands before the first frame.
-        analysisQueue.async { analysis.reset(sampleRate: rate) }
+        analysisQueue.async { analysis.reset(sampleRate: rate, session: current) }
         let timer = DispatchSource.makeTimerSource(queue: analysisQueue)
         timer.schedule(deadline: .now(), repeating: Durations.waveformFrame, leeway: .milliseconds(5))
         timer.setEventHandler { [weak self] in
-            guard let raw = analysis.frame() else { return }
-            let levels = raw.map(Self.quantized)
+            // Only changes hop to main; a steady state costs no main-queue work.
+            guard let output = analysis.tick(session: current, now: ProcessInfo.processInfo.systemUptime)
+            else { return }
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self, self.session == current, self.isCapturing else { return }
-                    if self.levels != levels { self.levels = levels }
+                    self.apply(output)
                 }
             }
         }
         frameTimer = timer
         isCapturing = true
+        receivingAudio = true
         timer.resume()
+    }
+
+    private func apply(_ output: Analysis.Output) {
+        if levels != output.levels { levels = output.levels }
+        guard receivingAudio != output.receivingAudio else { return }
+        receivingAudio = output.receivingAudio
+        if output.receivingAudio {
+            log.info("audio received again; showing live levels")
+        } else {
+            log.info("no audio received for \(Durations.waveformSilence, privacy: .public) s; showing simulated bars")
+        }
     }
 
     /// Cancels the frame timer and clears the levels; the tap itself is left to the caller.
@@ -162,19 +175,25 @@ final class WaveformManager {
         }
     }
 
-    /// Applies the display floor, then rounds to `levelStep`.
-    nonisolated private static func quantized(_ level: Double) -> Double {
-        (max(level, displayFloor) / levelStep).rounded() * levelStep
-    }
-
     /// `SpectrumAnalyzer` traps on a nonsensical rate.
     private static func sanitized(_ rate: Double) -> Double {
         rate.isFinite && rate > 0 ? rate : 48_000
     }
 }
 
-/// Analyzer, smoother and sample scratch. Confined to `WaveformManager.analysisQueue`.
+/// Analyzer, smoother, silence detection and sample scratch. Confined to `WaveformManager.analysisQueue`.
 private final class Analysis: @unchecked Sendable {
+    /// What the main actor shows: live levels while audio arrives, nil levels after sustained silence.
+    struct Output: Equatable {
+        var levels: [Double]?
+        var receivingAudio: Bool
+    }
+
+    /// Published levels are quantized so silence (or a steady signal) stops invalidating the view.
+    private static let levelStep = 1.0 / 64
+    /// Matches the bars' minimum height fraction; levels below it look identical.
+    private static let displayFloor = 0.15
+
     private let buffer: SampleRingBuffer
     private let fftSize: Int
     private let bandCount: Int
@@ -182,6 +201,10 @@ private final class Analysis: @unchecked Sendable {
     private var sampleRate: Double = 0
     private var smoother: BandSmoother
     private var samples: [Float]
+    private var silence = SilenceDetector(threshold: Durations.waveformSilence)
+    private var session = 0
+    /// Last output handed to the main actor in this session.
+    private var published: Output?
 
     init(buffer: SampleRingBuffer, fftSize: Int, bandCount: Int) {
         self.buffer = buffer
@@ -191,18 +214,40 @@ private final class Analysis: @unchecked Sendable {
         samples = [Float](repeating: 0, count: fftSize)
     }
 
-    /// Rebuilds the analyzer when the rate changed and restarts smoothing from silence.
-    func reset(sampleRate rate: Double) {
+    /// Starts `session`: rebuilds the analyzer when the rate changed, restarts smoothing and silence
+    /// detection, and forgets what was published.
+    func reset(sampleRate rate: Double, session: Int) {
         if analyzer == nil || rate != sampleRate {
             analyzer = SpectrumAnalyzer(sampleRate: rate, bandCount: bandCount, fftSize: fftSize)
             sampleRate = rate
         }
         smoother = BandSmoother(bandCount: bandCount)
+        silence.reset()
+        self.session = session
+        published = nil
     }
 
-    /// Smoothed levels of the newest `fftSize` samples; nil until enough samples were written.
-    func frame() -> [Double]? {
-        guard let analyzer, buffer.latest(fftSize, into: &samples) else { return nil }
-        return smoother.update(analyzer.bands(samples))
+    /// Analyzes the newest `fftSize` samples. Returns the output to publish, or nil when it equals the
+    /// last one, too few samples were written, or the tick belongs to an earlier session.
+    func tick(session: Int, now: TimeInterval) -> Output? {
+        guard session == self.session, let analyzer, buffer.latest(fftSize, into: &samples) else { return nil }
+        let isSilent = !samples.contains { $0 != 0 }
+        let output: Output
+        if silence.update(isSilent: isSilent, now: now) {
+            // Live levels resume from rest when audio arrives again.
+            if published?.receivingAudio != false { smoother = BandSmoother(bandCount: bandCount) }
+            output = Output(levels: nil, receivingAudio: false)
+        } else {
+            let levels = smoother.update(analyzer.bands(samples)).map(Self.quantized)
+            output = Output(levels: levels, receivingAudio: true)
+        }
+        guard output != published else { return nil }
+        published = output
+        return output
+    }
+
+    /// Applies the display floor, then rounds to `levelStep`.
+    private static func quantized(_ level: Double) -> Double {
+        (max(level, displayFloor) / levelStep).rounded() * levelStep
     }
 }

@@ -110,12 +110,17 @@ final class DiagnosticsModel {
                              fix: denied ? .automation : nil)
     }
 
-    /// "Running" only means the tap is up; a denied System Audio Recording permission is undetectable
-    /// (the tap delivers silence), so this never claims audio is actually arriving.
+    /// A denied (or unanswered) System Audio Recording permission is not reported as an error: the tap
+    /// runs and delivers exact silence, which `WaveformManager.receivingAudio` turns false after a while.
     private var audioCaptureRow: DiagnosticRow {
         if waveform.isCapturing {
-            return DiagnosticRow(id: "audioCapture", title: "Audio capture", ok: true,
-                                 detail: "Running (tap active)", fix: nil)
+            if waveform.receivingAudio {
+                return DiagnosticRow(id: "audioCapture", title: "Audio capture", ok: true,
+                                     detail: "Running", fix: nil)
+            }
+            return DiagnosticRow(id: "audioCapture", title: "Audio capture", ok: false,
+                                 detail: "Running, no audio received — check System Audio Recording",
+                                 fix: .audioCapture)
         }
         if let status = waveform.lastError {
             return DiagnosticRow(id: "audioCapture", title: "Audio capture", ok: false,
