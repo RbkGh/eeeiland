@@ -25,11 +25,15 @@ public struct Capabilities: Equatable {
 public enum SystemSettingsPane {
     case accessibility
     case automation
+    case audioCapture
+    case bluetooth
 
     var urlString: String {
         switch self {
         case .accessibility: return "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
         case .automation: return "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"
+        case .audioCapture: return "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+        case .bluetooth: return "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth"
         }
     }
 }
