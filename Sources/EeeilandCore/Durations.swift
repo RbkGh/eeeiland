@@ -9,4 +9,11 @@ public enum Durations {
     public static let hoverCollapse: TimeInterval = 0.2
     public static let appleScriptPoll: TimeInterval = 1
     public static let helperFirstInfo: TimeInterval = 3
+    public static let deviceConnected: TimeInterval = 3
+    public static let deviceDisconnected: TimeInterval = 2
+    public static let deviceBatteryWait: TimeInterval = 2
+    public static let deviceBatteryPoll: TimeInterval = 0.5
+    public static let deviceFlapHold: TimeInterval = 3
+    public static let waveformGrace: TimeInterval = 2
+    public static let waveformFrame: TimeInterval = 1.0 / 30
 }

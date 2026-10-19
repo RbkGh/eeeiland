@@ -15,6 +15,8 @@ public final class NotchEngine {
     public var hoverDelay: TimeInterval
     public private(set) var presentation = NotchPresentation(content: .idle, isExpanded: false)
     public var onChange: ((NotchPresentation) -> Void)?
+    private var observers: [(id: Int, handler: (NotchPresentation) -> Void)] = []
+    private var nextObserverID = 0
     public var onAction: ((EngineAction) -> Void)?
 
     private var notification = Slot<NotificationKind>()
@@ -27,6 +29,18 @@ public final class NotchEngine {
     public init(scheduler: Scheduler, hoverDelay: TimeInterval = Durations.hoverDelay) {
         self.scheduler = scheduler
         self.hoverDelay = hoverDelay
+    }
+
+    /// Additional change listeners, called after `onChange` in registration order.
+    @discardableResult
+    public func addObserver(_ handler: @escaping (NotchPresentation) -> Void) -> Int {
+        nextObserverID += 1
+        observers.append((nextObserverID, handler))
+        return nextObserverID
+    }
+
+    public func removeObserver(_ id: Int) {
+        observers.removeAll { $0.id == id }
     }
 
     public func present(_ kind: NotificationKind, duration: TimeInterval) {
@@ -139,5 +153,6 @@ public final class NotchEngine {
         guard next != presentation else { return }
         presentation = next
         onChange?(next)
+        for observer in observers { observer.handler(next) }
     }
 }

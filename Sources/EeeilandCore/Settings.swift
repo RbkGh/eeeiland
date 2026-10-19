@@ -6,7 +6,8 @@ public enum DisplayChoice: String, CaseIterable, Sendable {
 
 public enum SettingsKey: String, CaseIterable {
     case enableHUD, enableNowPlaying, enableBattery, hoverDelay,
-         lowBatteryThreshold, displayChoice, hideFromScreenCapture, launchAtLogin
+         lowBatteryThreshold, displayChoice, hideFromScreenCapture, launchAtLogin,
+         enableLiveWaveform, enableDeviceNotifications
 }
 
 public struct Settings: Equatable, Sendable {
@@ -18,6 +19,8 @@ public struct Settings: Equatable, Sendable {
     public var displayChoice = DisplayChoice.builtIn
     public var hideFromScreenCapture = false
     public var launchAtLogin = false
+    public var enableLiveWaveform = true
+    public var enableDeviceNotifications = true
 
     public init() {}
 
@@ -38,6 +41,8 @@ public struct Settings: Equatable, Sendable {
         }
         s.hideFromScreenCapture = defaults.object(forKey: SettingsKey.hideFromScreenCapture.rawValue) as? Bool ?? s.hideFromScreenCapture
         s.launchAtLogin = defaults.object(forKey: SettingsKey.launchAtLogin.rawValue) as? Bool ?? s.launchAtLogin
+        s.enableLiveWaveform = defaults.object(forKey: SettingsKey.enableLiveWaveform.rawValue) as? Bool ?? s.enableLiveWaveform
+        s.enableDeviceNotifications = defaults.object(forKey: SettingsKey.enableDeviceNotifications.rawValue) as? Bool ?? s.enableDeviceNotifications
         return s
     }
 
@@ -50,5 +55,7 @@ public struct Settings: Equatable, Sendable {
         defaults.set(displayChoice.rawValue, forKey: SettingsKey.displayChoice.rawValue)
         defaults.set(hideFromScreenCapture, forKey: SettingsKey.hideFromScreenCapture.rawValue)
         defaults.set(launchAtLogin, forKey: SettingsKey.launchAtLogin.rawValue)
+        defaults.set(enableLiveWaveform, forKey: SettingsKey.enableLiveWaveform.rawValue)
+        defaults.set(enableDeviceNotifications, forKey: SettingsKey.enableDeviceNotifications.rawValue)
     }
 }

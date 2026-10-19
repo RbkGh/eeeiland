@@ -22,4 +22,12 @@ struct SettingsTests {
         let s = Settings.load(from: d)
         #expect(s.hoverDelay == Settings().hoverDelay && s.lowBatteryThreshold == Settings().lowBatteryThreshold)
     }
+    @Test func newKeysRoundTrip() {
+        let d = defaults(); var s = Settings()
+        #expect(s.enableLiveWaveform && s.enableDeviceNotifications)
+        s.enableLiveWaveform = false; s.enableDeviceNotifications = false
+        s.save(to: d)
+        let loaded = Settings.load(from: d)
+        #expect(loaded == s && !loaded.enableLiveWaveform && !loaded.enableDeviceNotifications)
+    }
 }

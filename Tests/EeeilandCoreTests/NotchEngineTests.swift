@@ -53,4 +53,16 @@ import Testing
         e.setLiveActivity(.playing); e.setLiveActivity(.playing)
         #expect(count == 1)
     }
+
+    @Test func observersCalledOnRealChangeOnly() {
+        var a = 0, b = 0, viaOnChange = 0
+        e.onChange = { _ in viaOnChange += 1 }
+        e.addObserver { _ in a += 1 }
+        let idB = e.addObserver { _ in b += 1 }
+        e.setLiveActivity(.playing); e.setLiveActivity(.playing)
+        #expect(a == 1 && b == 1 && viaOnChange == 1)
+        e.removeObserver(idB)
+        e.setLiveActivity(.none)
+        #expect(a == 2 && b == 1 && viaOnChange == 2)
+    }
 }
