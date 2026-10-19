@@ -31,7 +31,7 @@ public final class AudioTap: AudioTapping {
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
     private var procID: AudioDeviceIOProcID?
     private var deviceStarted = false
-    /// Kept alive while the IO proc exists; the IO block holds it `unowned(unsafe)`.
+    /// The IO block also holds the context strongly, so it outlives a failed stop/destroy.
     private var ioContext: IOContext?
 
     private var defaultDeviceListener: AudioObjectPropertyListenerBlock?
@@ -133,7 +133,7 @@ public final class AudioTap: AudioTapping {
         ioContext = context
         var newProc: AudioDeviceIOProcID?
         status = AudioDeviceCreateIOProcIDWithBlock(&newProc, aggregateID, ioQueue) {
-            [unowned(unsafe) context] _, inInputData, _, _, _ in
+            [context] _, inInputData, _, _, _ in
             context.process(inInputData)
         }
         guard status == noErr, let newProc else {

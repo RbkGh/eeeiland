@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hud: HUDManager?
     private var media: MediaManager?
     private var battery: BatteryManager?
+    private var waveform: WaveformManager?
     private var presenter: NowPlayingPresenter?
     private var diagnostics: DiagnosticsModel?
     private var isReconcilingLaunchAtLogin = false
@@ -33,8 +34,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let presenter = NowPlayingPresenter(engine: engine, scheduler: MainQueueScheduler())
         let media = MediaManager(engine: engine, presenter: presenter, appleScript: AppleScriptMedia(),
                                  settings: settings)
+        let waveform = WaveformManager(engine: engine, tap: AudioTap(), settings: settings)
+        media.onTrackChange = { [weak waveform] track in waveform?.trackChanged(track) }
+        self.waveform = waveform
         let coordinator = NotchCoordinator(engine: engine, settings: settings) { viewModel in
-            AnyView(NotchContentView(viewModel: viewModel, media: media))
+            AnyView(NotchContentView(viewModel: viewModel, media: media, waveform: waveform))
         }
         coordinator.rebuild()
 
@@ -95,6 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 media?.stop()
             }
         }
+        if new.enableLiveWaveform != old.enableLiveWaveform { waveform?.settingsChanged() }
         if new.launchAtLogin != old.launchAtLogin, !isReconcilingLaunchAtLogin { applyLaunchAtLogin(new.launchAtLogin) }
     }
 

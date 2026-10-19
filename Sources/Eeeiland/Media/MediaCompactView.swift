@@ -10,6 +10,7 @@ struct MediaCompactView: View {
     let track: Track
     let notchSize: CGSize
     let style: Style
+    let waveform: WaveformManager
 
     var body: some View {
         HStack(spacing: 0) {
@@ -19,7 +20,7 @@ struct MediaCompactView: View {
             Group {
                 switch style {
                 case .compact:
-                    ActivityBars(isPlaying: track.isPlaying, tint: tint)
+                    LiveActivityBars(waveform: waveform, isPlaying: track.isPlaying, tint: tint)
                 case .peek:
                     MarqueeText(text: [track.title, track.artist].filter { !$0.isEmpty }.joined(separator: " · "))
                         .padding(.horizontal, 10)
@@ -71,8 +72,21 @@ enum ArtworkImage {
     }
 }
 
-/// Four simulated level bars; animated while playing, resting low while paused.
+/// Reads the waveform levels in its own body so 30 Hz level updates re-render only the bars.
+private struct LiveActivityBars: View {
+    let waveform: WaveformManager
+    let isPlaying: Bool
+    let tint: Color
+
+    var body: some View {
+        ActivityBars(levels: waveform.levels, isPlaying: isPlaying, tint: tint)
+    }
+}
+
+/// Four level bars. With `levels`, the bars follow the live waveform; without, they are simulated:
+/// animated while playing, resting low while paused.
 private struct ActivityBars: View {
+    let levels: [Double]?
     let isPlaying: Bool
     let tint: Color
 
@@ -81,20 +95,32 @@ private struct ActivityBars: View {
     private let minHeight: CGFloat = 3
 
     var body: some View {
-        TimelineView(.animation(paused: !isPlaying)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .center, spacing: 2) {
-                ForEach(0..<barCount, id: \.self) { index in
-                    Capsule()
-                        .fill(tint)
-                        .frame(width: 3, height: height(index: index, time: t))
-                }
+        if let levels {
+            bars { index in
+                let level = index < levels.count ? levels[index] : 0
+                return minHeight + (maxHeight - minHeight) * CGFloat(max(level, 0.15))
             }
-            .frame(height: maxHeight)
+            .animation(.linear(duration: 1.0 / 30), value: levels)
+        } else {
+            TimelineView(.animation(paused: !isPlaying)) { context in
+                let t = context.date.timeIntervalSinceReferenceDate
+                bars { index in simulatedHeight(index: index, time: t) }
+            }
         }
     }
 
-    private func height(index: Int, time: TimeInterval) -> CGFloat {
+    private func bars(height: @escaping (Int) -> CGFloat) -> some View {
+        HStack(alignment: .center, spacing: 2) {
+            ForEach(0..<barCount, id: \.self) { index in
+                Capsule()
+                    .fill(tint)
+                    .frame(width: 3, height: height(index))
+            }
+        }
+        .frame(height: maxHeight)
+    }
+
+    private func simulatedHeight(index: Int, time: TimeInterval) -> CGFloat {
         guard isPlaying else { return minHeight }
         let i = Double(index)
         let wave = (sin(time * (5 + i * 1.3) + i * 1.7) + sin(time * (3.1 + i * 0.7))) / 4 + 0.5

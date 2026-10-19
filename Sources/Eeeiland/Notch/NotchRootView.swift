@@ -27,6 +27,7 @@ struct NotchRootView: View {
 struct NotchContentView: View {
     let viewModel: NotchViewModel
     let media: MediaManager
+    let waveform: WaveformManager
 
     var body: some View {
         switch viewModel.presentation.content {
@@ -56,7 +57,7 @@ struct NotchContentView: View {
             if viewModel.presentation.isExpanded {
                 MediaExpandedView(track: track, media: media, notchHeight: viewModel.notchSize.height)
             } else {
-                MediaCompactView(track: track, notchSize: viewModel.notchSize, style: style)
+                MediaCompactView(track: track, notchSize: viewModel.notchSize, style: style, waveform: waveform)
             }
         }
     }

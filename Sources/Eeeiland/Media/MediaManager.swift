@@ -21,6 +21,8 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     private(set) var isHelperConnected = false
     /// AppleScript polling is running.
     private(set) var isFallbackActive = false
+    /// Called on the main actor whenever the published `track` changes.
+    @ObservationIgnored var onTrackChange: ((Track?) -> Void)?
 
     @ObservationIgnored private let engine: NotchEngine
     @ObservationIgnored private let presenter: NowPlayingPresenter
@@ -327,8 +329,10 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     private func publish(_ t: Track?, from origin: Source) {
         source = t == nil ? .none : origin
         let visible = settings.settings.enableNowPlaying ? t : nil
+        let changed = visible != track
         track = visible
         presenter.update(visible)
+        if changed { onTrackChange?(visible) }
     }
 
     private func applyToFake(_ c: MediaCommand) {
