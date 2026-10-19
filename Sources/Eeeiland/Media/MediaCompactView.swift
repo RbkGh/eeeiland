@@ -83,8 +83,9 @@ private struct LiveActivityBars: View {
     }
 }
 
-/// Four level bars. With `levels`, the bars follow the live waveform; without, they are simulated:
-/// animated while playing, resting low while paused.
+/// Four level bars. With `levels`, the bars follow the live waveform, stepping at the 30 Hz analysis
+/// rate without implicit animation; without, they are simulated: animated at 30 fps while playing,
+/// resting low while paused.
 private struct ActivityBars: View {
     let levels: [Double]?
     let isPlaying: Bool
@@ -100,9 +101,9 @@ private struct ActivityBars: View {
                 let level = index < levels.count ? levels[index] : 0
                 return minHeight + (maxHeight - minHeight) * CGFloat(max(level, 0.15))
             }
-            .animation(.linear(duration: 1.0 / 30), value: levels)
         } else {
-            TimelineView(.animation(paused: !isPlaying)) { context in
+            // 30 fps is plenty for the simulated wave and halves the render cost of display-rate updates.
+            TimelineView(.animation(minimumInterval: Durations.waveformFrame, paused: !isPlaying)) { context in
                 let t = context.date.timeIntervalSinceReferenceDate
                 bars { index in simulatedHeight(index: index, time: t) }
             }
