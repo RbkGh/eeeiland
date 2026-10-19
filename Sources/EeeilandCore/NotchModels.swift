@@ -6,6 +6,8 @@ public enum NotificationKind: Equatable, Sendable {
     case lowPowerMode
     case volume(level: Double, muted: Bool)
     case brightness(level: Double)
+    case deviceConnected(BluetoothDevice)
+    case deviceDisconnected(BluetoothDevice)
 }
 
 public enum LiveActivity: Equatable, Sendable { case none, playing }

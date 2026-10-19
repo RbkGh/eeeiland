@@ -17,6 +17,12 @@ struct NotchLayoutTests {
         #expect(NotchLayout.notchRect(screenFrame: .init(x: 1512, y: -98, width: 1920, height: 1080), leftArea: nil, rightArea: nil, topInset: 0)
                 == CGRect(x: 2379.5, y: 950, width: 185, height: 32))
     }
+    @Test func deviceNotificationsUseNotificationWidth() {
+        let n = CGSize(width: 188, height: 32)
+        let d = BluetoothDevice(address: "a", name: "n", kind: .airpods)
+        #expect(NotchLayout.shapeSize(for: .init(content: .notification(.deviceConnected(d)), isExpanded: false), notch: n).width == n.width + 220)
+        #expect(NotchLayout.shapeSize(for: .init(content: .notification(.deviceDisconnected(d)), isExpanded: false), notch: n).width == n.width + 220)
+    }
     @Test func shapeSizes() {
         let n = CGSize(width: 188, height: 32)
         #expect(NotchLayout.shapeSize(for: .init(content: .idle, isExpanded: false), notch: n) == n)

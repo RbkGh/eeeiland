@@ -38,6 +38,8 @@ struct NotchContentView: View {
                 HUDView(kind: kind, notchWidth: viewModel.notchSize.width)
             case .charging, .lowBattery, .lowPowerMode:
                 BatteryNotificationView(kind: kind, notchWidth: viewModel.notchSize.width)
+            case .deviceConnected, .deviceDisconnected:
+                EmptyView() // Task 8 replaces this with the device notification view.
             }
         case .quickPeek(.playing):
             mediaView(collapsed: .peek)
