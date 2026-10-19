@@ -1,7 +1,8 @@
 import Foundation
 
 /// Bluetooth device notification policy: seeding, battery wait for audio
-/// devices, and flap suppression on disconnect.
+/// devices, and flap suppression on disconnect. A device that disconnects
+/// during its battery wait produces no notification at all.
 @MainActor
 public final class DevicePresenter {
     private let engine: NotchEngine
@@ -44,7 +45,11 @@ public final class DevicePresenter {
     public func disconnected(_ device: BluetoothDevice) {
         let address = device.address
         seeded.remove(address)
-        cancelBatteryWait(address)
+        // Gone before its connect notice was shown: show neither, and treat a reconnect as new.
+        if let wait = batteryTimers.removeValue(forKey: address) {
+            wait.cancel()
+            return
+        }
         holdTimers[address]?.cancel()
         holdTimers[address] = scheduler.schedule(after: Durations.deviceFlapHold) { [weak self] in
             guard let self else { return }

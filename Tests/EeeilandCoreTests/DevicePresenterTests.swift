@@ -44,9 +44,17 @@ import Testing
     @Test func disabledPresentsNothing() {
         let p = make(); p.isEnabled = false; p.connected(kb); #expect(e.presentation.content == .idle)
     }
-    @Test func disconnectDuringBatteryWaitCancelsConnectedNotification() {
+    @Test func disconnectDuringBatteryWaitIsSilent() {
         let p = make(); p.connected(pods); s.advance(by: 0.5)
         p.disconnected(pods); s.advance(by: 3)
-        #expect(e.presentation.content == .notification(.deviceDisconnected(pods)))
+        #expect(e.presentation.content == .idle)
+    }
+    @Test func reconnectAfterSilentDisconnectWaitsForBatteryAgain() {
+        let p = make { _ in DeviceBattery(left: 80, right: 75) }
+        p.connected(pods); s.advance(by: 0.25); p.disconnected(pods); s.advance(by: 1)
+        p.connected(pods); #expect(e.presentation.content == .idle)
+        s.advance(by: 0.5)
+        var expected = pods; expected.battery = DeviceBattery(left: 80, right: 75)
+        #expect(e.presentation.content == .notification(.deviceConnected(expected)))
     }
 }
