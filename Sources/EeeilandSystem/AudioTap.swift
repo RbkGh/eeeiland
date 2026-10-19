@@ -175,8 +175,10 @@ public final class AudioTap: AudioTapping {
         isRunning = false
     }
 
+    /// Logs only when the status differs from the previous failure (or the previous start
+    /// succeeded), so callers retrying a persistent failure don't flood the log.
     private func fail(_ step: StaticString, _ status: OSStatus) -> OSStatus {
-        log.error("\(step, privacy: .public) failed: \(status)")
+        if status != lastError { log.error("\(step, privacy: .public) failed: \(status)") }
         lastError = status
         stop()
         return status

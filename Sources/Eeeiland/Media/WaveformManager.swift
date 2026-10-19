@@ -28,8 +28,12 @@ final class WaveformManager {
     @ObservationIgnored private var observerID: Int?
     @ObservationIgnored private var isPlaying = false
     @ObservationIgnored private var frameTimer: DispatchSourceTimer?
-    /// While capture is wanted: retries a failed start and notices a tap that stopped on its own.
-    @ObservationIgnored private var watchdog: Timer?
+    /// Health check, every second while capture is wanted: retries a failed start (with backoff),
+    /// notices a tap that stopped on its own and restarts analysis when the tap's sample rate changes.
+    @ObservationIgnored private var healthCheck: Timer?
+    /// Delay before each start retry: 1 s, 2 s, 4 s ... capped at 30 s; reset on success or when unwanted.
+    @ObservationIgnored private var retryBackoff = Backoff()
+    @ObservationIgnored private var nextRetry: Date?
     /// Bumped on every capture start/stop so frames queued by an earlier session are dropped.
     @ObservationIgnored private var session = 0
     @ObservationIgnored private var analyzedSampleRate: Double = 0
@@ -37,7 +41,11 @@ final class WaveformManager {
 
     private static let fftSize = 1024
     private static let bandCount = 4
-    private static let retryInterval: TimeInterval = 1
+    private static let healthCheckInterval: TimeInterval = 1
+    /// Published levels are quantized so silence (or a steady signal) stops invalidating the view.
+    nonisolated private static let levelStep = 1.0 / 64
+    /// Matches the bars' minimum height fraction; levels below it look identical.
+    nonisolated private static let displayFloor = 0.15
 
     init(engine: NotchEngine, tap: AudioTapping, settings: SettingsStore) {
         self.engine = engine
@@ -67,32 +75,39 @@ final class WaveformManager {
     private func wantedChanged(_ wanted: Bool) {
         if wanted {
             hasLoggedFailure = false
+            retryBackoff.reset()
+            nextRetry = nil
             startCapture()
-            let timer = Timer(timeInterval: Self.retryInterval, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.checkTap() }
+            let timer = Timer(timeInterval: Self.healthCheckInterval, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.checkHealth() }
             }
             RunLoop.main.add(timer, forMode: .common)
-            watchdog = timer
+            healthCheck = timer
         } else {
-            watchdog?.invalidate()
-            watchdog = nil
+            healthCheck?.invalidate()
+            healthCheck = nil
+            retryBackoff.reset()
+            nextRetry = nil
             stopCapture()
             tap.stop()
         }
     }
 
-    /// Starts the tap and the frame timer; on failure leaves levels nil for the watchdog to retry.
+    /// Starts the tap and the frame timer; on failure leaves levels nil and schedules the next retry.
     private func startCapture() {
         let status = tap.start()
         guard status == noErr, tap.isRunning else {
             if !hasLoggedFailure {
                 hasLoggedFailure = true
-                log.error("audio tap start failed: \(status); retrying every \(Self.retryInterval, privacy: .public) s")
+                log.error("audio tap start failed: \(status); retrying with backoff")
             }
+            nextRetry = Date().addingTimeInterval(retryBackoff.next())
             stopCapture()
             return
         }
         hasLoggedFailure = false
+        retryBackoff.reset()
+        nextRetry = nil
         log.info("audio tap started (\(self.tap.sampleRate, privacy: .public) Hz)")
         startFrames()
     }
@@ -109,7 +124,8 @@ final class WaveformManager {
         let timer = DispatchSource.makeTimerSource(queue: analysisQueue)
         timer.schedule(deadline: .now(), repeating: Durations.waveformFrame, leeway: .milliseconds(5))
         timer.setEventHandler { [weak self] in
-            guard let levels = analysis.frame() else { return }
+            guard let raw = analysis.frame() else { return }
+            let levels = raw.map(Self.quantized)
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self, self.session == current, self.isCapturing else { return }
@@ -131,11 +147,12 @@ final class WaveformManager {
         if levels != nil { levels = nil }
     }
 
-    private func checkTap() {
+    private func checkHealth() {
         guard policy.isCaptureWanted else { return }
         if !tap.isRunning {
             // A start that failed, or a default-output-device restart inside the tap that failed.
             if isCapturing { stopCapture() }
+            if let nextRetry, Date() < nextRetry { return }
             startCapture()
         } else if !isCapturing {
             startFrames()
@@ -143,6 +160,11 @@ final class WaveformManager {
             // The tap restarted itself on a device with a different rate.
             startFrames()
         }
+    }
+
+    /// Applies the display floor, then rounds to `levelStep`.
+    nonisolated private static func quantized(_ level: Double) -> Double {
+        (max(level, displayFloor) / levelStep).rounded() * levelStep
     }
 
     /// `SpectrumAnalyzer` traps on a nonsensical rate.
