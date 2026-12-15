@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eeeiland launch video</title>
+<style>
+  html, body { margin: 0; background: #000; }
+  body { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  #frame { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; color: #fff; }
+  #stage { position: absolute; left: 0; top: 0; width: 2400px; height: 1700px; transform-origin: 0 0; }
+  .abs { position: absolute; }
+  #laptop-lid { left: 0; top: 0; width: 2400px; height: 1560px; border-radius: 70px; background: linear-gradient(#3a3d44, #1d1f24); }
+  #screen { left: 34px; top: 34px; width: 2332px; height: 1492px; border-radius: 46px; overflow: hidden; background: #0b0d1c; }
+  #wall { inset: 0; position: absolute;
+    background:
+      radial-gradient(900px 700px at 22% 78%, rgba(255,92,138,.55), transparent 60%),
+      radial-gradient(1000px 800px at 78% 70%, rgba(80,110,255,.6), transparent 62%),
+      radial-gradient(800px 600px at 55% 30%, rgba(140,70,255,.45), transparent 60%),
+      linear-gradient(160deg, #1a1440, #0a0b22 60%, #050611); }
+  #menubar { left: 0; top: 0; width: 100%; height: 44px; background: rgba(10,10,25,.35); backdrop-filter: blur(20px);
+    font-size: 22px; font-weight: 600; color: rgba(255,255,255,.9); display: flex; align-items: center; justify-content: space-between; padding: 0 36px; box-sizing: border-box; }
+  #menubar .l span, #menubar .r span { margin-right: 30px; }
+  #menubar .l span:first-child { font-weight: 800; }
+  #base { left: -120px; top: 1556px; width: 2640px; height: 58px; border-radius: 0 0 60px 60px; background: linear-gradient(#cfd3da, #8d929b); }
+  #base:after { content: ""; position: absolute; left: 50%; top: 0; width: 360px; height: 16px; margin-left: -180px; border-radius: 0 0 18px 18px; background: #6f747c; }
+  #island-wrap { left: 1166px; top: 34px; width: 0; height: 0; } /* top-centre of the screen */
+  #island-svg { position: absolute; overflow: visible; }
+  #island-content { position: absolute; overflow: hidden; color: #fff; }
+  #glowring { position: absolute; border-radius: 60px; pointer-events: none; }
+  #cursor { width: 46px; height: 68px; }
+  #captions { position: absolute; left: 0; width: 1080px; top: 1080px; text-align: center; }
+  .cap { position: absolute; left: 60px; right: 60px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.04; text-shadow: 0 6px 30px rgba(0,0,0,.55); }
+  .cap .hl { background: linear-gradient(90deg, #7fe0ff, #b28cff 50%, #ff7ab8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-weight: 600; letter-spacing: -.3px; color: rgba(255,255,255,.72); }
+  #shade { position: absolute; left: 0; top: 1000px; width: 1080px; height: 920px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.78) 40%, rgba(0,0,0,.9)); }
+  #endcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(900px 900px at 50% 38%, #24265e 0%, #0a0a1e 55%, #000 100%); }
+  #endcard img { width: 360px; height: 360px; }
+  .pill { display: inline-flex; align-items: center; gap: 18px; padding: 30px 56px; border-radius: 999px; font-size: 52px; font-weight: 800;
+    background: linear-gradient(90deg, #7fe0ff, #b28cff 50%, #ff7ab8); color: #0a0a1e; box-shadow: 0 20px 60px rgba(178,140,255,.45); }
+  .chip { display: inline-block; padding: 10px 26px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: 30px; font-weight: 600; margin: 0 8px; }
+  #flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="stage">
+    <div id="laptop-lid" class="abs"></div>
+    <div id="screen" class="abs">
+      <div id="wall"></div>
+      <div id="menubar" class="abs"><div class="l"><span>Eeeiland</span><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
+        <div class="r"><span id="clock">Tue 15 Dec 9:41</span></div></div>
+    </div>
+    <div id="base" class="abs"></div>
+    <div id="island-wrap" class="abs">
+      <div id="glowring"></div>
+      <svg id="island-svg"><path id="island-path" fill="#000"/></svg>
+      <div id="island-content"></div>
+    </div>
+    <svg id="cursor" class="abs" viewBox="0 0 23 34"><path d="M1 1 L1 27 L7.5 21 L12 32 L16.5 30 L12 19.5 L21 19.5 Z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div>
+  <div id="shade"></div>
+  <div id="captions"></div>
+  <div id="endcard"></div>
+  <div id="flash"></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------------------------
+// Deterministic launch video: everything is a pure function of t (seconds). renderAt(t) draws one
+// frame; the render script steps t at 30 fps. Open this file directly to preview in real time.
+// ---------------------------------------------------------------------------------------------
+const DURATION = 50;
+const K = 1.75;                     // island scale: notch points → stage pixels
+const NOTCH_W = 188, NOTCH_H = 32;  // pt
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const spring = x => x >= 1 ? 1 : 1 - Math.exp(-6.2 * x) * Math.cos(8.2 * x);
+const lerp = (a, b, p) => a + (b - a) * p;
+
+// ---------- Icons (inline SVG) ----------
+const ICON = {
+  speaker: (lvl) => `<svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/>${lvl > .05 ? '<path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>' : ''}${lvl > .5 ? '<path d="M18.5 5.5a9 9 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>' : ''}</svg>`,
+  sun: `<svg width="32" height="32" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#FFD43B"/><g stroke="#FFD43B" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>`,
+  airpods: `<svg width="40" height="34" viewBox="0 0 40 34"><g fill="#fff"><path d="M8 2a6 6 0 0 1 6 6c0 3-1.6 4.6-2.6 5.4V30a2.4 2.4 0 0 1-4.8 0V14A6 6 0 0 1 8 2z"/><path d="M32 2a6 6 0 0 0-6 6c0 3 1.6 4.6 2.6 5.4V30a2.4 2.4 0 0 0 4.8 0V14A6 6 0 0 0 32 2z"/></g></svg>`,
+  battery: (lvl, color) => `<svg width="44" height="24" viewBox="0 0 44 24"><rect x="1.5" y="1.5" width="36" height="21" rx="6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><rect x="5" y="5" width="${29 * lvl}" height="14" rx="3.5" fill="${color}"/><rect x="39.5" y="8" width="3" height="8" rx="1.5" fill="rgba(255,255,255,.55)"/></svg>`,
+  bolt: `<svg width="18" height="26" viewBox="0 0 12 20"><path d="M7 0L0 11h5l-1 9 8-12H7z" fill="#fff"/></svg>`,
+  moon: `<svg width="30" height="30" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="#B28CFF"/></svg>`,
+  briefcase: `<svg width="32" height="30" viewBox="0 0 24 22"><rect x="2" y="6" width="20" height="14" rx="3" fill="#5AC8FA"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#5AC8FA" stroke-width="2" fill="none"/></svg>`,
+  car: `<svg width="36" height="28" viewBox="0 0 26 20"><path d="M4 9l2.5-6h13L22 9h1.5A1.5 1.5 0 0 1 25 10.5V16h-2.5a2.5 2.5 0 0 1-5 0h-9a2.5 2.5 0 0 1-5 0H1v-5.5A1.5 1.5 0 0 1 2.5 9z" fill="#FF9F0A"/><path d="M7 8l1.5-3.5h9L19 8z" fill="#1c1c1e"/></svg>`,
+  lock: (open) => `<svg width="28" height="32" viewBox="0 0 20 24"><rect x="2" y="10" width="16" height="13" rx="3" fill="#fff"/><path d="${open ? 'M6 10V7a4 4 0 0 1 8-1' : 'M6 10V7a4 4 0 0 1 8 0v3'}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`,
+  cal: `<svg width="30" height="30" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="18" rx="4" fill="#fff"/><rect x="2" y="4" width="20" height="6" rx="3" fill="#FF453A"/><rect x="2" y="7" width="20" height="3" fill="#FF453A"/></svg>`,
+  video: `<svg width="34" height="24" viewBox="0 0 26 18"><rect x="1" y="2" width="16" height="14" rx="4" fill="#4C8BF5"/><path d="M18 7l7-4v12l-7-4z" fill="#4C8BF5"/></svg>`,
+  sunCloud: `<svg width="92" height="76" viewBox="0 0 46 38"><circle cx="16" cy="14" r="8" fill="#FFD43B"/><g stroke="#FFD43B" stroke-width="2.2" stroke-linecap="round"><path d="M16 1v3M3 14h3M6.8 4.8l2 2M25.2 4.8l-2 2"/></g><path d="M14 34a8 8 0 0 1 1.2-15.9A10 10 0 0 1 34 20a7 7 0 0 1 1 14z" fill="#fff"/></svg>`,
+  play: `<svg width="34" height="38" viewBox="0 0 16 18"><path d="M2 1l13 8-13 8z" fill="#fff"/></svg>`,
+  pause: `<svg width="34" height="38" viewBox="0 0 16 18"><rect x="2" y="1" width="4.5" height="16" rx="1.5" fill="#fff"/><rect x="9.5" y="1" width="4.5" height="16" rx="1.5" fill="#fff"/></svg>`,
+  next: `<svg width="40" height="26" viewBox="0 0 24 16"><path d="M1 1l10 7-10 7zM12 1l10 7-10 7z" fill="#fff"/></svg>`,
+  prev: `<svg width="40" height="26" viewBox="0 0 24 16"><path d="M23 1L13 8l10 7zM12 1L2 8l10 7z" fill="#fff"/></svg>`,
+  shuffle: `<svg width="26" height="22" viewBox="0 0 24 20"><path d="M2 5h4l10 10h5M2 15h4l3-3M13 8l3-3h5M18 2l3 3-3 3M18 12l3 3-3 3" stroke="#B28CFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  heart: `<svg width="26" height="24" viewBox="0 0 24 22"><path d="M12 21S2 14.5 2 7.5A5 5 0 0 1 12 5a5 5 0 0 1 10 2.5C22 14.5 12 21 12 21z" fill="#FF7AB8"/></svg>`,
+};
+
+// Album artwork: two fictional albums drawn as gradients.
+const ART = [
+  (s) => `<div style="width:${s}px;height:${s}px;border-radius:${s * .22}px;background:radial-gradient(circle at 30% 30%,#ffb86b,#ff4f8b 45%,#5b2bd6 85%);position:relative;overflow:hidden"><div style="position:absolute;left:18%;bottom:14%;width:64%;height:30%;border-radius:50% 50% 0 0;background:rgba(10,8,30,.75)"></div></div>`,
+  (s) => `<div style="width:${s}px;height:${s}px;border-radius:${s * .22}px;background:linear-gradient(160deg,#3df5c4,#1a7bff 55%,#160f4a);position:relative;overflow:hidden"><div style="position:absolute;left:30%;top:22%;width:40%;height:40%;border-radius:50%;background:rgba(255,255,255,.85)"></div></div>`,
+];
+const TRACKS = [{ title: 'Midnight Drive', artist: 'Neon Coast', tint: '#ff7ab8' }, { title: 'Ocean Static', artist: 'Lumen Park', tint: '#3df5c4' }];
+
+// ---------- Island states (pt) ----------
+const SHAPES = {
+  idle:     { w: 188, h: 32, b: 10, e: 6 },
+  compact:  { w: 268, h: 32, b: 10, e: 6 },
+  calendar: { w: 348, h: 32, b: 10, e: 6 },
+  notif:    { w: 408, h: 32, b: 10, e: 6 },
+  locked:   { w: 244, h: 32, b: 10, e: 6 },
+  player:   { w: 520, h: 180, b: 34, e: 14 },
+  wide:     { w: 580, h: 196, b: 34, e: 14 },
+};
+
+// Island timeline: [time, shape, contentId]
+const ISLAND = [
+  [0, 'idle', null],
+  [3.0, 'compact', 'pulse'],
+  [3.55, 'idle', null],
+  [4.2, 'compact', 'music0'],
+  [7.4, 'player', 'player0'],
+  [10.6, 'notif', 'volume'],
+  [12.9, 'notif', 'brightness'],
+  [14.6, 'notif', 'airpods'],
+  [18.0, 'notif', 'calPeek'],
+  [19.8, 'wide', 'calendar'],
+  [23.2, 'notif', 'charging'],
+  [24.45, 'notif', 'focus'],
+  [25.7, 'notif', 'leave'],
+  [26.95, 'locked', 'locked'],
+  [27.75, 'notif', 'unlocked'],
+  [28.6, 'idle', null],
+  [29.5, 'wide', 'home'],
+  [33.2, 'compact', 'music0'],
+  [34.7, 'notif', 'peek1'],
+  [35.9, 'compact', 'music1'],
+  [37.0, 'idle', null],
+  [38.4, 'compact', 'music1'],
+  [43.6, 'idle', null],
+];
+
+function islandAt(t) {
+  let i = 0;
+  while (i + 1 < ISLAND.length && ISLAND[i + 1][0] <= t) i++;
+  const [t0, shape, content] = ISLAND[i];
+  const prev = i > 0 ? SHAPES[ISLAND[i - 1][1]] : SHAPES[shape];
+  const cur = SHAPES[shape];
+  const growing = cur.w * cur.h >= prev.w * prev.h;
+  const p = spring(seg(t, t0, t0 + (growing ? .62 : .5)));
+  const s = { w: lerp(prev.w, cur.w, p), h: lerp(prev.h, cur.h, p), b: lerp(prev.b, cur.b, p), e: lerp(prev.e, cur.e, p) };
+  return { s, content, t0, local: t - t0, shape };
+}
+
+function islandPath(w, h, bottom, ear) {
+  const top = Math.max(0, Math.min(ear, w / 4, h / 2));
+  const b = Math.max(0, Math.min(bottom, (w - 2 * top) / 2, h - top));
+  const l = -w / 2, r = w / 2;
+  return `M${l},0 Q${l + top},0 ${l + top},${top} L${l + top},${h - b} Q${l + top},${h} ${l + top + b},${h} L${r - top - b},${h} Q${r - top},${h} ${r - top},${h - b} L${r - top},${top} Q${r - top},0 ${r},0 Z`;
+}
+
+// ---------- Island content (drawn at K scale, sized to the shape) ----------
+const px = v => v * K;
+function wings(notchPx, left, right) {
+  return `<div style="display:flex;height:100%;align-items:center">
+    <div style="flex:1;display:flex;justify-content:center;align-items:center;min-width:0">${left}</div>
+    <div style="width:${notchPx}px;flex:none"></div>
+    <div style="flex:1;display:flex;justify-content:center;align-items:center;min-width:0">${right}</div></div>`;
+}
+function bars(t, tint, n = 4, h = 26) {
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const v = (Math.sin(t * (6.2 + i * 1.4) + i * 1.9) + Math.sin(t * (3.7 + i * .8) + i)) / 4 + .5;
+    const hh = 6 + (h - 6) * (.18 + .82 * v);
+    out += `<div style="width:6px;height:${hh}px;border-radius:3px;background:${tint};margin:0 2.5px"></div>`;
+  }
+  return `<div style="display:flex;align-items:center;height:${h}px">${out}</div>`;
+}
+function hbar(frac, color, w = 104) {
+  return `<div style="width:${w}px;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden"><div style="width:${w * clamp(frac)}px;height:100%;background:${color};border-radius:5px"></div></div>`;
+}
+const txt = (s, size = 22, weight = 700, color = '#fff') => `<span style="font-size:${size}px;font-weight:${weight};color:${color};white-space:nowrap">${s}</span>`;
+function ring(pct, label) {
+  const r = 13, c = 2 * Math.PI * r;
+  return `<div style="display:flex;flex-direction:column;align-items:center;margin:0 7px"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="${r}" stroke="rgba(255,255,255,.2)" stroke-width="4" fill="none"/><circle cx="17" cy="17" r="${r}" stroke="#30D158" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 17 17)"/><text x="17" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${label}</text></svg></div>`;
+}
+
+function content(id, local, t, s) {
+  const notchPx = px(NOTCH_W);
+  switch (id) {
+    case 'pulse': return '';
+    case 'music0': case 'music1': {
+      const k = id === 'music0' ? 0 : 1;
+      return wings(notchPx, ART[k](px(20)), bars(t, TRACKS[k].tint));
+    }
+    case 'peek1':
+      return wings(notchPx, `<div style="transform:rotateY(${(1 - easeOut(seg(local, 0, .5))) * 180}deg)">${ART[1](px(20))}</div>`,
+        `<div style="overflow:hidden;width:${px(100)}px">${txt('Ocean Static', 22, 800)}</div>`);
+    case 'player0': {
+      const prog = .32 + local * .02;
+      const playing = local < 2.15 || local > 2.6;
+      return `<div style="padding:${px(NOTCH_H) + 14}px 46px 0;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;gap:26px;align-items:center">${ART[0](px(60))}
+          <div style="display:flex;flex-direction:column;gap:6px">${txt(TRACKS[0].title, 34, 800)}${txt(TRACKS[0].artist, 26, 600, 'rgba(255,255,255,.6)')}</div>
+          <div style="margin-left:auto">${bars(t, TRACKS[0].tint, 5, 40)}</div></div>
+        <div style="display:flex;align-items:center;gap:16px">${txt(fmt(prog * 214), 18, 700, 'rgba(255,255,255,.6)')}
+          <div style="flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden"><div style="width:${prog * 100}%;height:100%;background:linear-gradient(90deg,#fff,${TRACKS[0].tint})"></div></div>
+          ${txt('3:34', 18, 700, 'rgba(255,255,255,.6)')}</div>
+        <div style="display:flex;justify-content:center;align-items:center;gap:64px">${ICON.shuffle}${ICON.prev}
+          <div style="transform:scale(${local > 2.1 && local < 2.35 ? .82 : 1})">${playing ? ICON.pause : ICON.play}</div>${ICON.next}${ICON.heart}</div></div>`;
+    }
+    case 'volume': {
+      const steps = [.38, .44, .5, .56, .63, .69, .75];
+      const lvl = steps[Math.min(steps.length - 1, Math.floor(local / .28))];
+      return wings(notchPx, ICON.speaker(lvl), `<div style="display:flex;align-items:center;gap:12px">${hbar(lvl, '#fff')}${txt(Math.round(lvl * 100) + '%', 20, 700)}</div>`);
+    }
+    case 'brightness': {
+      const lvl = .45 + .4 * easeInOut(seg(local, .1, 1.2));
+      return wings(notchPx, ICON.sun, `<div style="display:flex;align-items:center;gap:12px">${hbar(lvl, '#FFD43B')}${txt(Math.round(lvl * 100) + '%', 20, 700)}</div>`);
+    }
+    case 'airpods': {
+      const p = easeOut(seg(local, .2, .9));
+      return wings(notchPx, `<div style="transform:scale(${.6 + .4 * spring(seg(local, 0, .7))})">${ICON.airpods}</div>`,
+        `<div style="display:flex;align-items:center">${ring(.8 * p, 'L')}${ring(.75 * p, 'R')}${txt('80%', 20, 800)}</div>`);
+    }
+    case 'calPeek':
+      return wings(notchPx, ICON.video, txt('Design Review · in 8 min', 21, 700));
+    case 'calendar': {
+      const click = local > 2.05 && local < 2.35;
+      const row = (time, title, color, extra = '') => `<div style="display:flex;align-items:center;gap:18px;padding:12px 18px;border-radius:20px;background:rgba(255,255,255,.07)">
+        <div style="width:6px;height:44px;border-radius:3px;background:${color}"></div>
+        <div style="display:flex;flex-direction:column">${txt(title, 26, 800)}${txt(time, 19, 600, 'rgba(255,255,255,.55)')}</div><div style="margin-left:auto">${extra}</div></div>`;
+      return `<div style="padding:${px(NOTCH_H) + 12}px 40px 0;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">${txt('Today', 30, 800)}${txt('3 events', 20, 600, 'rgba(255,255,255,.55)')}</div>
+        ${row('10:00 – 10:30 · in 8 min', 'Design Review', '#FF9F0A', `<div style="padding:12px 26px;border-radius:999px;background:${click ? '#2f6fe0' : '#4C8BF5'};transform:scale(${click ? .92 : 1});font-size:22px;font-weight:800">Join Zoom</div>`)}
+        ${row('13:00 – 14:00 · Kitchen Table, Osu', 'Lunch with Ama', '#30D158')}</div>`;
+    }
+    case 'charging':
+      return wings(notchPx, `<div style="display:flex;align-items:center;gap:6px">${ICON.battery(.85, '#30D158')}<div style="opacity:${.55 + .45 * Math.abs(Math.sin(local * 5))}">${ICON.bolt}</div></div>`,
+        `<div style="display:flex;flex-direction:column;align-items:center">${txt('Charging', 22, 800)}${txt('85%', 18, 700, 'rgba(255,255,255,.6)')}</div>`);
+    case 'focus':
+      return wings(notchPx, ICON.briefcase, `<div style="display:flex;flex-direction:column;align-items:center">${txt('Work', 22, 800, '#5AC8FA')}${txt('Focus On', 18, 700, 'rgba(255,255,255,.6)')}</div>`);
+    case 'leave':
+      return wings(notchPx, ICON.car, `<div style="display:flex;flex-direction:column;align-items:center">${txt('Leave now · 12 min', 22, 800)}${txt('Lunch with Ama', 18, 700, 'rgba(255,255,255,.6)')}</div>`);
+    case 'locked':
+      return wings(px(NOTCH_W), ICON.lock(false), '');
+    case 'unlocked':
+      return wings(notchPx, `<div style="transform:rotate(${-12 * Math.sin(seg(local, 0, .5) * Math.PI)}deg)">${ICON.lock(true)}</div>`, txt('Unlocked', 22, 800));
+    case 'home': {
+      const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      const strip = days.map((d, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px">${txt(d, 16, 700, 'rgba(255,255,255,.5)')}
+        <div style="width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;${i === 1 ? 'background:#fff;color:#000;' : ''}font-size:20px;font-weight:800">${14 + i}</div></div>`).join('');
+      const ev = (time, title, color) => `<div style="display:flex;gap:14px;align-items:center">${`<div style="width:6px;height:38px;border-radius:3px;background:${color}"></div>`}<div style="display:flex;flex-direction:column">${txt(title, 23, 800)}${txt(time, 17, 600, 'rgba(255,255,255,.55)')}</div></div>`;
+      return `<div style="padding:${px(NOTCH_H) + 10}px 40px 0;display:flex;gap:30px">
+        <div style="display:flex;flex-direction:column;gap:12px;width:430px">
+          <div style="display:flex;align-items:center;gap:18px">${txt('Tuesday', 40, 800)}${txt('15 Dec', 28, 700, 'rgba(255,255,255,.55)')}</div>
+          <div style="display:flex;gap:18px">${strip}</div>
+          <div style="display:flex;align-items:center;gap:14px">${ICON.sunCloud.replace('width="92" height="76"', 'width="58" height="48"')}${txt('29°', 38, 800)}${txt('H 31° · L 24° · Accra', 19, 700, 'rgba(255,255,255,.6)')}</div></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:14px 22px;border-radius:24px;background:rgba(255,255,255,.07)">
+          ${txt('Up next', 18, 800, 'rgba(255,255,255,.5)')}${ev('10:00 · in 8 min', 'Design Review', '#FF9F0A')}${ev('13:00', 'Lunch with Ama', '#30D158')}${ev('16:30', 'Gym', '#BF5AF2')}</div></div>`;
+    }
+  }
+  return '';
+}
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// ---------- Captions: [start, end, html, top offset] ----------
+const CAPS = [
+  [0.15, 1.6, `<div style="font-size:96px">You paid for<br>the <span class="hl">notch</span>.</div>`],
+  [1.6, 2.95, `<div style="font-size:96px">It does…<br><span style="opacity:.5">nothing.</span></div>`],
+  [2.95, 4.3, `<div style="font-size:110px">Until <span class="hl">now.</span></div>`],
+  [4.3, 7.2, `<div style="font-size:84px">Meet <span class="hl">Eeeiland</span></div><div class="sub" style="font-size:44px;margin-top:22px">The Dynamic Island for your Mac</div>`],
+  [7.2, 10.5, `<div style="font-size:84px">Your music.<br><span class="hl">Right in the notch.</span></div><div class="sub" style="font-size:40px;margin-top:20px">Live waveform · hover to expand</div>`],
+  [10.5, 14.5, `<div style="font-size:84px">Volume &amp; brightness,<br><span class="hl">reimagined.</span></div>`],
+  [14.5, 17.9, `<div style="font-size:84px">AirPods in?<br><span class="hl">Battery at a glance.</span></div>`],
+  [17.9, 23.1, `<div style="font-size:84px">Never late to<br>a meeting <span class="hl">again.</span></div><div class="sub" style="font-size:40px;margin-top:20px">One-click Join · time to leave</div>`],
+  [23.1, 24.4, `<div style="font-size:100px">Charging.</div>`],
+  [24.4, 25.65, `<div style="font-size:100px">Focus.</div>`],
+  [25.65, 26.9, `<div style="font-size:100px">Time to leave.</div>`],
+  [26.9, 28.55, `<div style="font-size:100px">Lock screen.</div>`],
+  [28.55, 33.1, `<div style="font-size:88px">Hover.<br><span class="hl">It all opens up.</span></div><div class="sub" style="font-size:40px;margin-top:20px">Date · weather · what's next</div>`],
+  [33.1, 38.3, `<div style="font-size:88px">Swipe to <span class="hl">skip.</span><br>Swipe to <span class="hl">dismiss.</span></div>`],
+  [38.3, 41.2, `<div style="font-size:88px">Got a MacBook<br>with a <span class="hl">notch?</span></div>`],
+  [41.2, 43.9, `<div style="font-size:104px">You need <span class="hl">this.</span></div>`],
+];
+
+// Cursor keyframes in stage px: [t, x, y, opacity]
+const NX = 1200, NY = 60;
+const CURSOR = [
+  [6.3, 1500, 520, 0], [6.6, 1500, 520, 1], [7.2, NX + 40, NY + 14, 1], [10.4, NX + 40, NY + 14, 1], [10.6, NX + 260, 420, 0],
+  [19.0, 1550, 520, 0], [19.3, 1550, 520, 1], [19.7, NX + 120, NY + 20, 1], [21.4, NX + 290, NY + 150, 1], [22.9, NX + 290, NY + 150, 1], [23.1, NX + 380, 520, 0],
+  [29.0, 900, 500, 0], [29.2, 900, 500, 1], [29.55, NX - 20, NY + 14, 1], [32.9, NX - 20, NY + 14, 1], [33.1, NX - 120, 420, 0],
+];
+function cursorAt(t) {
+  if (t < CURSOR[0][0]) return null;
+  let i = 0; while (i + 1 < CURSOR.length && CURSOR[i + 1][0] <= t) i++;
+  const a = CURSOR[i], b = CURSOR[i + 1] || a;
+  const p = b === a ? 1 : easeInOut(seg(t, a[0], b[0]));
+  return { x: lerp(a[1], b[1], p), y: lerp(a[2], b[2], p), o: lerp(a[3], b[3], p) };
+}
+
+// Camera: follows the island (closer while collapsed, eases back when it expands), a push-in on
+// the hook, then a pull back to the whole laptop.
+const TOPY = 470;
+function camera(t) {
+  const { s } = islandAt(t);
+  let k = Math.min(1.45, 960 / px(s.w));
+  k *= 1 + .06 * easeInOut(seg(t, 0, 3)) * (1 - easeInOut(seg(t, 3, 3.5)));
+  let c = { k, x: 540 - 1200 * k, y: TOPY - 34 * k };
+  const wide = { k: .42, x: 540 - 1200 * .42, y: 620 - 34 * .42 };
+  if (t >= 38.2) { const p = easeInOut(seg(t, 38.2, 39.6)); c = { k: lerp(c.k, wide.k, p), x: lerp(c.x, wide.x, p), y: lerp(c.y, wide.y, p) }; }
+  return c;
+}
+
+const $ = id => document.getElementById(id);
+let lastContentKey = '';
+function renderAt(t) {
+  // camera
+  const cam = camera(t);
+  $('stage').style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+
+  // island
+  const { s, content: cid, t0, local } = islandAt(t);
+  const W = px(s.w), H = px(s.h);
+  const svg = $('island-svg');
+  svg.setAttribute('width', W + 4); svg.setAttribute('height', H + 4);
+  svg.setAttribute('viewBox', `${-W / 2 - 2} 0 ${W + 4} ${H + 4}`);
+  svg.style.left = `${-W / 2 - 2}px`; svg.style.top = '0px';
+  $('island-path').setAttribute('d', islandPath(W, H, px(s.b), px(s.e)));
+  const ear = px(Math.min(s.e, s.w / 4, s.h / 2));
+  const box = $('island-content');
+  box.style.left = `${-W / 2 + ear}px`; box.style.top = '0px';
+  box.style.width = `${W - 2 * ear}px`; box.style.height = `${H}px`;
+  box.style.borderRadius = `0 0 ${px(s.b)}px ${px(s.b)}px`;
+  box.innerHTML = cid ? content(cid, local, t, s) : '';
+  const fade = seg(local, .14, .42);
+  box.style.opacity = fade; box.style.filter = `blur(${(1 - fade) * 8}px)`;
+  box.style.transform = `scale(${.94 + .06 * fade})`; box.style.transformOrigin = '50% 0';
+
+  // "until now" glow pulse around the island
+  const g = $('glowring');
+  const gp = seg(t, 2.95, 4.2);
+  g.style.left = `${-W / 2 - 30}px`; g.style.top = `-20px`; g.style.width = `${W + 60}px`; g.style.height = `${H + 50}px`;
+  g.style.boxShadow = `0 0 ${60 + 80 * gp}px ${10 + 30 * gp}px rgba(178,140,255,${gp > 0 && gp < 1 ? .55 * Math.sin(gp * Math.PI) : 0})`;
+
+  // cursor
+  const c = cursorAt(t), cur = $('cursor');
+  if (c) { cur.style.left = `${c.x}px`; cur.style.top = `${c.y}px`; cur.style.opacity = c.o; } else cur.style.opacity = 0;
+
+  // captions
+  const caps = CAPS.filter(([a, b]) => t >= a && t < b + .25);
+  $('captions').innerHTML = caps.map(([a, b, html]) => {
+    const inp = easeOut(seg(t, a, a + .3)), outp = seg(t, b - .05, b + .2);
+    const o = inp * (1 - outp);
+    return `<div class="cap" style="opacity:${o};transform:translateY(${(1 - inp) * 50 - outp * 30}px) scale(${.92 + .08 * inp})">${html}</div>`;
+  }).join('');
+  $('captions').style.top = t >= 38.2 ? `${lerp(1080, 1300, easeInOut(seg(t, 38.2, 39.6)))}px` : '1080px';
+
+  // end card
+  const e = seg(t, 43.6, 44.3), end = $('endcard');
+  end.style.opacity = e;
+  if (e > 0) {
+    const pop = spring(seg(t, 43.9, 44.7));
+    const show = (a) => easeOut(seg(t, a, a + .4));
+    end.innerHTML = `
+      <img src="../icon/icon-1024.png" style="transform:scale(${.5 + .5 * pop}) rotate(${(1 - pop) * -12}deg)">
+      <div style="font-size:120px;font-weight:900;letter-spacing:-3px;margin-top:10px;opacity:${show(44.3)}">Eeeiland</div>
+      <div class="sub" style="font-size:46px;margin-top:6px;opacity:${show(44.6)}">The Dynamic Island for your Mac</div>
+      <div style="margin-top:44px;opacity:${show(45.0)}"><span class="chip">Free</span><span class="chip">Open source</span><span class="chip">No account</span></div>
+      <div style="margin-top:70px;opacity:${show(45.5)};transform:scale(${.9 + .1 * show(45.5) + .03 * Math.sin(t * 6) * show(46)})"><span class="pill">Download now ↓</span></div>
+      <div style="font-size:40px;font-weight:700;margin-top:34px;opacity:${show(46)}">link in bio · github.com/RbkGh/eeeiland</div>
+      <div class="sub" style="font-size:42px;margin-top:70px;opacity:${show(47.2)}">📲 Send this to a friend with a notch</div>
+      <div class="sub" style="font-size:26px;margin-top:40px;opacity:${show(47.6) * .7}">macOS 15+ · Apple silicon</div>`;
+  } else end.innerHTML = '';
+
+  // flash on "Until now"
+  $('flash').style.opacity = t > 2.95 && t < 3.25 ? .35 * (1 - seg(t, 2.95, 3.25)) : 0;
+}
+
+window.renderAt = renderAt;
+window.DURATION = DURATION;
+if (!/[?&]render=1/.test(location.search)) {
+  const start = performance.now();
+  const loop = () => { renderAt(((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+  loop();
+}
+</script>
+</body>
+</html>
