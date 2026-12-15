@@ -5,28 +5,53 @@ import EeeilandCore
 /// One notch on one screen: its panel, hosting view, view model and interaction.
 @MainActor
 final class NotchController {
+    /// Settings that require a new panel when they change.
+    struct Config: Hashable {
+        var hideFromCapture: Bool
+        var forceSimulatedNotch: Bool
+        var pillWidthOffset: Double
+        var pillHeightOffset: Double
+
+        init(_ s: EeeilandCore.Settings) {
+            hideFromCapture = s.hideFromScreenCapture
+            forceSimulatedNotch = s.forceSimulatedNotch
+            pillWidthOffset = s.pillWidthOffset
+            pillHeightOffset = s.pillHeightOffset
+        }
+    }
+
     let screenFrame: CGRect
-    let hideFromCapture: Bool
-    private let panel: NotchPanel
+    let config: Config
+    let panel: NotchPanel
     private let viewModel: NotchViewModel
     private let hostingView: NotchHostingView<NotchRootView>
     private var interaction: NotchInteraction?
 
-    init(screen: NSScreen, engine: NotchEngine, hideFromCapture: Bool,
+    var isHidden: Bool {
+        get { viewModel.isHidden }
+        set {
+            guard newValue != viewModel.isHidden else { return }
+            viewModel.isHidden = newValue
+            refreshInteractiveRect()
+        }
+    }
+
+    init(screen: NSScreen, engine: NotchEngine, config: Config, settings: SettingsStore,
          content: @escaping (NotchViewModel) -> AnyView) {
         screenFrame = screen.frame
-        self.hideFromCapture = hideFromCapture
+        self.config = config
+        let pill = NotchLayout.adjustedPill(widthOffset: config.pillWidthOffset, heightOffset: config.pillHeightOffset)
         let notch = NotchLayout.notchRect(screenFrame: screen.frame,
-                                          leftArea: screen.auxiliaryTopLeftArea,
-                                          rightArea: screen.auxiliaryTopRightArea,
-                                          topInset: screen.safeAreaInsets.top)
+                                          leftArea: config.forceSimulatedNotch ? nil : screen.auxiliaryTopLeftArea,
+                                          rightArea: config.forceSimulatedNotch ? nil : screen.auxiliaryTopRightArea,
+                                          topInset: screen.safeAreaInsets.top, pill: pill)
         viewModel = NotchViewModel(presentation: engine.presentation, notchSize: notch.size)
-        panel = NotchPanel(screen: screen, hideFromCapture: hideFromCapture)
-        hostingView = NotchHostingView(rootView: NotchRootView(viewModel: viewModel, content: content))
+        panel = NotchPanel(screen: screen, hideFromCapture: config.hideFromCapture)
+        hostingView = NotchHostingView(rootView: NotchRootView(viewModel: viewModel, settings: settings, content: content))
         hostingView.sizingOptions = []
         hostingView.frame = NSRect(origin: .zero, size: NotchLayout.panelSize)
         panel.contentView = hostingView
-        hostingView.interactiveRect = hostingView.shapeRect(for: viewModel.shapeSize)
+        refreshInteractiveRect()
 
         let interaction = NotchInteraction(view: hostingView, engine: engine) { [weak hostingView] in
             hostingView?.interactiveRect ?? .zero
@@ -39,7 +64,12 @@ final class NotchController {
 
     func update(_ presentation: NotchPresentation) {
         viewModel.presentation = presentation
-        hostingView.interactiveRect = hostingView.shapeRect(for: viewModel.shapeSize)
+        refreshInteractiveRect()
+    }
+
+    /// A hidden notch takes no pointer input unless it shows a notification.
+    private func refreshInteractiveRect() {
+        hostingView.interactiveRect = viewModel.isVisible ? hostingView.shapeRect(for: viewModel.shapeSize) : .zero
         interaction?.refreshHover()
     }
 

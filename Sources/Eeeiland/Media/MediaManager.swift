@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Observation
 import os
 import EeeilandCore
@@ -21,6 +21,10 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     private(set) var isHelperConnected = false
     /// AppleScript polling is running.
     private(set) var isFallbackActive = false
+    /// Shuffle/repeat/like/link state of the source player; polled only while the expanded player shows.
+    private(set) var extras: MediaExtras?
+    /// When the share link was last copied (drives a brief checkmark).
+    private(set) var linkCopiedAt: Date?
     /// Called on the main actor whenever the published `track` changes.
     @ObservationIgnored var onTrackChange: ((Track?) -> Void)?
 
@@ -51,6 +55,12 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
     @ObservationIgnored private var source = Source.none
     /// A debug track injected via `injectFake`; it survives nil updates until a real track arrives.
     @ObservationIgnored private var fake: Track?
+    @ObservationIgnored private var settingsObservation: SettingsObservation?
+    @ObservationIgnored private var activationObserver: NSObjectProtocol?
+    @ObservationIgnored private var frontmostBundleID: String?
+    @ObservationIgnored private var extrasTimer: Timer?
+    @ObservationIgnored private var isExtrasPollInFlight = false
+    private static let extrasPollInterval: TimeInterval = 2
 
     init(engine: NotchEngine, presenter: NowPlayingPresenter, appleScript: AppleScriptMediaProviding,
          settings: SettingsStore) {
@@ -59,6 +69,38 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
         self.appleScript = appleScript
         self.settings = settings
         super.init()
+        applyPresenterSettings()
+        settingsObservation = SettingsObservation(settings, {
+            [$0.peekOnMediaChange, $0.hideWhileSourceActive, $0.showExtraControls] as [AnyHashable] + [$0.mediaIdleDuration]
+        }) { [weak self] _ in
+            self?.applyPresenterSettings()
+            self?.updateExtrasPolling()
+        }
+        frontmostBundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            let bundleID = app?.bundleIdentifier
+            MainActor.assumeIsolated {
+                self?.frontmostBundleID = bundleID
+                self?.updateSuppression()
+            }
+        }
+        engine.addObserver { [weak self] _ in self?.updateExtrasPolling() }
+    }
+
+    private func applyPresenterSettings() {
+        let s = settings.settings
+        presenter.peekOnChange = s.peekOnMediaChange
+        presenter.idleDuration = s.mediaIdleDuration
+        updateSuppression()
+    }
+
+    /// "Hide while the source app is frontmost".
+    private func updateSuppression() {
+        presenter.isSuppressed = settings.settings.hideWhileSourceActive
+            && NowPlayingPresenter.isSourceFrontmost(trackBundleID: track?.bundleID, frontmostBundleID: frontmostBundleID)
     }
 
     // MARK: Lifecycle
@@ -332,8 +374,113 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
         let visible = settings.settings.enableNowPlaying ? t : nil
         let changed = visible != track
         track = visible
+        updateSuppression()
         presenter.update(visible)
-        if changed { onTrackChange?(visible) }
+        if changed {
+            onTrackChange?(visible)
+            updateExtrasPolling()
+            refreshExtras()
+        }
+    }
+
+    // MARK: Extras (Music / Spotify via AppleScript)
+
+    private var extrasBundleID: String? {
+        guard let id = track?.bundleID, id == MediaExtras.musicBundleID || id == MediaExtras.spotifyBundleID else {
+            return nil
+        }
+        return id
+    }
+
+    /// Polls extras every 2 s while the expanded player is on screen.
+    private func updateExtrasPolling() {
+        let p = engine.presentation
+        let wanted = p.isExpanded && p.expanded == .nowPlaying && settings.settings.showExtraControls
+            && extrasBundleID != nil
+        if wanted, extrasTimer == nil {
+            let timer = Timer(timeInterval: Self.extrasPollInterval, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshExtras() }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            extrasTimer = timer
+            refreshExtras()
+        } else if !wanted, let timer = extrasTimer {
+            timer.invalidate()
+            extrasTimer = nil
+        }
+    }
+
+    private func refreshExtras() {
+        guard let bundleID = extrasBundleID else {
+            extras = nil
+            return
+        }
+        guard extrasTimer != nil, !isExtrasPollInFlight else { return }
+        isExtrasPollInFlight = true
+        let script = ConfinedScript(appleScript)
+        appleScriptQueue.async { [weak self] in
+            let value = script.value.extras(bundleID: bundleID)
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.isExtrasPollInFlight = false
+                    guard self.extrasBundleID == bundleID else { return }
+                    if self.extras != value { self.extras = value }
+                }
+            }
+        }
+    }
+
+    /// Runs `body` on the AppleScript queue, then re-reads the extras.
+    private func extrasCommand(_ body: @escaping @Sendable (AppleScriptMediaProviding, String) -> Void) {
+        guard let bundleID = extrasBundleID else { return }
+        let script = ConfinedScript(appleScript)
+        appleScriptQueue.async { [weak self] in
+            body(script.value, bundleID)
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.refreshExtras() } }
+        }
+    }
+
+    func toggleShuffle() {
+        guard let on = extras?.shuffle else { return }
+        extras?.shuffle = !on
+        extrasCommand { $0.setShuffle(!on, bundleID: $1) }
+    }
+
+    func cycleRepeat() {
+        guard let next = extras?.nextRepeat else { return }
+        extras?.repeatMode = next
+        extrasCommand { $0.setRepeat(next, bundleID: $1) }
+    }
+
+    func toggleLike() {
+        guard let liked = extras?.liked else { return }
+        extras?.liked = !liked
+        extrasCommand { $0.setLiked(!liked, bundleID: $1) }
+    }
+
+    func copyLink() {
+        guard let url = extras?.shareURL else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(url.absoluteString, forType: .string)
+        linkCopiedAt = Date()
+    }
+
+    func copyTitle() {
+        guard let track else { return }
+        let text = [track.title, track.artist].filter { !$0.isEmpty }.joined(separator: " — ")
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    /// Brings the player app to the front (launching it if needed).
+    func openSourceApp() {
+        guard let bundleID = track?.bundleID else { return }
+        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first {
+            app.activate()
+        } else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        }
     }
 
     private func applyToFake(_ c: MediaCommand) {
