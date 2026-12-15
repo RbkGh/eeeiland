@@ -20,11 +20,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         self.init(optionalServices: services, openSettings: openSettings, openDiagnostics: openDiagnostics)
     }
 
-    @available(*, deprecated, message: "Integration shim: use init(services:openSettings:openDiagnostics:)")
-    convenience init(openSettings: @escaping () -> Void, openDiagnostics: @escaping () -> Void) {
-        self.init(optionalServices: nil, openSettings: openSettings, openDiagnostics: openDiagnostics)
-    }
-
     private init(optionalServices services: AppServices?, openSettings: @escaping () -> Void,
                  openDiagnostics: @escaping () -> Void) {
         self.services = services

@@ -36,15 +36,6 @@ final class DiagnosticsModel {
         refresh()
     }
 
-    @available(*, deprecated, message: "Integration shim: use init(services:) (see AppWindows.showDiagnostics)")
-    init(hud: HUDManager, media: MediaManager, waveform: WaveformManager) {
-        self.services = nil
-        self.hud = hud
-        self.media = media
-        self.waveform = waveform
-        refresh()
-    }
-
     /// Refreshes now and every 2 s until `stop()`.
     func start() {
         refresh()

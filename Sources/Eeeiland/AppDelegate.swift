@@ -12,9 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var coordinator: NotchCoordinator?
     private var statusMenu: StatusMenu?
     private var presenter: NowPlayingPresenter?
-    private var diagnostics: DiagnosticsModel?
+    private var windows: AppWindows?
+    private var deepLinks: DeepLinkRouter?
     private var isReconcilingLaunchAtLogin = false
-    private let windows = WindowPresenter()
     private let log = Logger(subsystem: "com.eeeiland.app", category: "AppDelegate")
 
     /// Constructed from top-level `main.swift`; all real setup happens on the main actor in
@@ -56,9 +56,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         coordinator.rebuild()
         self.coordinator = coordinator
 
+        let windows = AppWindows(services: services)
+        self.windows = windows
+        deepLinks = DeepLinkRouter(
+            services: services,
+            openSettings: { [weak windows] tab in windows?.showSettings(tab: tab) },
+            openDiagnostics: { [weak windows] in windows?.showDiagnostics() },
+            openOnboarding: { [weak windows] in windows?.showOnboarding() })
         let statusMenu = StatusMenu(
-            openSettings: { [weak self] in self?.showSettings() },
-            openDiagnostics: { [weak self] in self?.showDiagnostics() })
+            services: services,
+            openSettings: { [weak windows] in windows?.showSettings() },
+            openDiagnostics: { [weak windows] in windows?.showDiagnostics() })
         self.statusMenu = statusMenu
 
         hud.start()
@@ -93,20 +101,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let actual = SMAppService.mainApp.status == .enabled
         if settings.settings.launchAtLogin != actual { settings.settings.launchAtLogin = actual }
         settings.onChange = { [weak self] old, new in self?.settingsChanged(from: old, to: new) }
+        windows.showOnboardingIfNeeded()
     }
 
-    private func showSettings() {
-        guard let services else { return }
-        windows.show(title: "Eeeiland Settings", content: SettingsView(store: services.settings))
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        windows?.handleReopen()   // Settings, or the tour if it is still pending
+        return true
     }
 
-    private func showDiagnostics() {
-        guard let services else { return }
-        let model = diagnostics ?? DiagnosticsModel(hud: services.hud, media: services.media,
-                                                    waveform: services.waveform)
-        diagnostics = model
-        windows.show(title: "Eeeiland Diagnostics", content: DiagnosticsView(model: model),
-                     onShow: { model.start() }, onClose: { model.stop() })
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls { deepLinks?.handle(url) }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        services?.focus.stop()
+        services?.lock.stop()
+        services?.calendar.stop()
+        services?.weather.stop()
     }
 
     private func applyEngineSettings(_ s: EeeilandCore.Settings) {
@@ -139,6 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         services.weather.settingsChanged()
         services.focus.settingsChanged()
         services.lock.settingsChanged()
+        if new.keepAwake != services.keepAwake.isOn { services.keepAwake.set(new.keepAwake) }
         if new.launchAtLogin != old.launchAtLogin, !isReconcilingLaunchAtLogin { applyLaunchAtLogin(new.launchAtLogin) }
     }
 
