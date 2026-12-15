@@ -5,391 +5,807 @@
 <title>Eeeiland launch video</title>
 <style>
   html, body { margin: 0; background: #000; }
-  body { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  #frame { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; color: #fff; }
-  #stage { position: absolute; left: 0; top: 0; width: 2400px; height: 1700px; transform-origin: 0 0; }
+  body { font-family: system-ui, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  #frame { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #05050d; color: #fff; }
   .abs { position: absolute; }
-  #laptop-lid { left: 0; top: 0; width: 2400px; height: 1560px; border-radius: 70px; background: linear-gradient(#3a3d44, #1d1f24); }
+  .fill { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .display { font-family: "Avenir Next", "Avenir", system-ui, sans-serif; font-weight: 900; }
+
+  /* the MacBook */
+  #backdrop { background: radial-gradient(900px 700px at 50% 22%, #1b1d3a 0%, #0a0a18 55%, #05050d 100%); }
+  #stage { position: absolute; left: 0; top: 0; width: 2400px; height: 1700px; transform-origin: 0 0; }
+  #lid { left: 0; top: 0; width: 2400px; height: 1560px; border-radius: 70px; background: #050506; box-shadow: 0 0 0 5px #8b909a, 0 0 0 7px #3a3d44, 0 60px 160px rgba(0,0,0,.6); }
   #screen { left: 34px; top: 34px; width: 2332px; height: 1492px; border-radius: 46px; overflow: hidden; background: #0b0d1c; }
-  #wall { inset: 0; position: absolute;
-    background:
-      radial-gradient(900px 700px at 22% 78%, rgba(255,92,138,.55), transparent 60%),
-      radial-gradient(1000px 800px at 78% 70%, rgba(80,110,255,.6), transparent 62%),
-      radial-gradient(800px 600px at 55% 30%, rgba(140,70,255,.45), transparent 60%),
-      linear-gradient(160deg, #1a1440, #0a0b22 60%, #050611); }
-  #menubar { left: 0; top: 0; width: 100%; height: 44px; background: rgba(10,10,25,.35); backdrop-filter: blur(20px);
-    font-size: 22px; font-weight: 600; color: rgba(255,255,255,.9); display: flex; align-items: center; justify-content: space-between; padding: 0 36px; box-sizing: border-box; }
+  #wall { position: absolute; inset: 0; }
+  #menubar { left: 0; top: 0; width: 100%; height: 44px; background: rgba(10,10,25,.3); font-size: 22px; font-weight: 600; color: rgba(255,255,255,.9);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 36px; box-sizing: border-box; }
   #menubar .l span, #menubar .r span { margin-right: 30px; }
   #menubar .l span:first-child { font-weight: 800; }
+  #dock { left: 50%; bottom: 20px; height: 112px; padding: 0 16px; transform: translateX(-50%); border-radius: 34px; background: rgba(255,255,255,.16); border: 1.5px solid rgba(255,255,255,.28);
+    display: flex; align-items: center; gap: 16px; }
+  #dock i { display: block; width: 82px; height: 82px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
   #base { left: -120px; top: 1556px; width: 2640px; height: 58px; border-radius: 0 0 60px 60px; background: linear-gradient(#cfd3da, #8d929b); }
   #base:after { content: ""; position: absolute; left: 50%; top: 0; width: 360px; height: 16px; margin-left: -180px; border-radius: 0 0 18px 18px; background: #6f747c; }
-  #island-wrap { left: 1166px; top: 34px; width: 0; height: 0; } /* top-centre of the screen */
+  #island-wrap { left: 1200px; top: 34px; width: 0; height: 0; }
+  #web { left: 1200px; top: 34px; width: 1px; height: 1px; overflow: visible; }
   #island-svg { position: absolute; overflow: visible; }
   #island-content { position: absolute; overflow: hidden; color: #fff; }
-  #glowring { position: absolute; border-radius: 60px; pointer-events: none; }
-  #cursor { width: 46px; height: 68px; }
-  #captions { position: absolute; left: 0; width: 1080px; top: 1080px; text-align: center; }
-  .cap { position: absolute; left: 60px; right: 60px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.04; text-shadow: 0 6px 30px rgba(0,0,0,.55); }
-  .cap .hl { background: linear-gradient(90deg, #7fe0ff, #b28cff 50%, #ff7ab8); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .sub { font-weight: 600; letter-spacing: -.3px; color: rgba(255,255,255,.72); }
-  #shade { position: absolute; left: 0; top: 1000px; width: 1080px; height: 920px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.78) 40%, rgba(0,0,0,.9)); }
-  #endcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    background: radial-gradient(900px 900px at 50% 38%, #24265e 0%, #0a0a1e 55%, #000 100%); }
-  #endcard img { width: 360px; height: 360px; }
-  .pill { display: inline-flex; align-items: center; gap: 18px; padding: 30px 56px; border-radius: 999px; font-size: 52px; font-weight: 800;
-    background: linear-gradient(90deg, #7fe0ff, #b28cff 50%, #ff7ab8); color: #0a0a1e; box-shadow: 0 20px 60px rgba(178,140,255,.45); }
-  .chip { display: inline-block; padding: 10px 26px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: 30px; font-weight: 600; margin: 0 8px; }
-  #flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+  #island-glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  #rim { position: absolute; overflow: visible; pointer-events: none; }
+  #lens { position: absolute; left: -8px; top: 13px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #33415f, #0a0e19 62%); box-shadow: 0 0 0 2.5px #15171d; }  /* the camera: why the island keeps its content in the wings */
+
+  /* overlays in frame space */
+  #chip { position: absolute; left: 0; width: 1080px; top: 282px; display: flex; justify-content: center; }
+  #chip .pill { display: inline-flex; align-items: center; gap: 14px; height: 68px; padding: 0 30px 0 22px; border-radius: 34px; background: rgba(255,255,255,.1);
+    border: 1.5px solid rgba(255,255,255,.2); font-size: 30px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; white-space: nowrap; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  #chip .dot { width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+  #captions { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+  .card { position: absolute; left: 0; width: 1080px; text-align: center; text-transform: uppercase; line-height: 1.04; letter-spacing: -1px;
+    -webkit-text-stroke: 14px #0a0a1e; paint-order: stroke fill; }
+  .card .w { display: inline-block; white-space: pre; transform-origin: 50% 70%; }
+  .shade { position: absolute; left: 0; width: 1080px; pointer-events: none; }
+  #brand { overflow: hidden; }
+  #brand-bg { background: radial-gradient(1000px 1000px at 50% 36%, #2b2d6e 0%, #12123a 46%, #07071a 78%, #04040f 100%); }
+  #rays { position: absolute; left: -460px; top: -300px; width: 2000px; height: 2000px; border-radius: 50%; }
+  .chipx { display: inline-flex; align-items: center; height: 84px; padding: 0 30px; border-radius: 42px; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.22);
+    font-size: 40px; font-weight: 700; margin: 0 8px; white-space: nowrap; }
+  #cursor { position: absolute; left: 0; top: 0; width: 56px; height: 82px; transform-origin: 6% 4%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+  #flash { background: #fff; pointer-events: none; }
+  #vignette { background: radial-gradient(1200px 1500px at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%); pointer-events: none; }
+  #sound { position: fixed; left: 20px; top: 20px; z-index: 9; font: 600 15px system-ui; color: #fff; background: rgba(0,0,0,.6); padding: 8px 14px; border-radius: 10px; cursor: pointer; }
 </style>
 </head>
 <body>
 <div id="frame">
+  <div id="backdrop" class="fill"></div>
   <div id="stage">
-    <div id="laptop-lid" class="abs"></div>
+    <div id="lid" class="abs"></div>
     <div id="screen" class="abs">
       <div id="wall"></div>
-      <div id="menubar" class="abs"><div class="l"><span>Eeeiland</span><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
-        <div class="r"><span id="clock">Tue 15 Dec 9:41</span></div></div>
+      <div id="menubar" class="abs"><div class="l"><span>Finder</span><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span></div>
+        <div class="r"><span>Tue 15 Dec&nbsp; 9:41</span></div></div>
+      <div id="dock" class="abs"></div>
     </div>
     <div id="base" class="abs"></div>
+    <svg id="web" class="abs"></svg>
     <div id="island-wrap" class="abs">
-      <div id="glowring"></div>
+      <div id="island-glow"></div>
       <svg id="island-svg"><path id="island-path" fill="#000"/></svg>
       <div id="island-content"></div>
+      <div id="lens"></div>
+      <svg id="rim"><path id="rim-path" fill="none"/></svg>
     </div>
-    <svg id="cursor" class="abs" viewBox="0 0 23 34"><path d="M1 1 L1 27 L7.5 21 L12 32 L16.5 30 L12 19.5 L21 19.5 Z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
   </div>
-  <div id="shade"></div>
+  <div id="chip"></div>
+  <div id="props" class="fill"></div>
+  <div id="brand" class="fill"><div id="brand-bg" class="fill"></div><div id="rays"></div><div id="brand-fg" class="fill"></div></div>
+  <canvas id="fx" class="fill" width="1080" height="1920"></canvas>
   <div id="captions"></div>
-  <div id="endcard"></div>
-  <div id="flash"></div>
+  <svg id="cursor" viewBox="0 0 23 34"><path d="M1 1 L1 27 L7.5 21 L12 32 L16.5 30 L12 19.5 L21 19.5 Z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+  <div id="vignette" class="fill"></div>
+  <div id="flash" class="fill"></div>
 </div>
+<svg width="0" height="0" style="position:absolute"><filter id="mblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="mblur-g" stdDeviation="0 0"/></filter></svg>
 
+<script src="script.js"></script>
+<script src="vo/vo.js"></script>
+<script src="score.js"></script>
 <script>
-// ---------------------------------------------------------------------------------------------
-// Deterministic launch video: everything is a pure function of t (seconds). renderAt(t) draws one
-// frame; the render script steps t at 30 fps. Open this file directly to preview in real time.
-// ---------------------------------------------------------------------------------------------
-const DURATION = 50;
-const K = 1.75;                     // island scale: notch points → stage pixels
-const NOTCH_W = 188, NOTCH_H = 32;  // pt
+// ---------------------------------------------------------------------------------------------------------
+// Deterministic launch video: every pixel is a pure function of t (seconds). renderAt(t) draws one frame and
+// render.js steps it at 60 fps. All timing comes from score.js, which the soundtrack is built from too.
+// Open this file in a browser to preview in real time (click for sound once eeeiland-launch.mp4 exists),
+// or add ?t=12.5 to hold one moment.
+// ---------------------------------------------------------------------------------------------------------
+const { T0, DURATION, P, SCENES, ISLAND, CURSOR, CLICKS, TRACK_FLIP, VOLUME_STEPS, JOIN, DOWNLOAD, NX, NY, kicks, claps, hats, cards } = SCORE;
+const B = SCORE.beat;
+const K = 1.75, NOTCH_W = 188, NOTCH_H = 32;         // island scale (pt → stage px) and the notch itself, in pt
+const GOLD = '#FFD84D', INK = '#0a0a1e', VIOLET = '#6a4cff';
 
+// ---------- maths ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
-const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-const easeOut = x => 1 - Math.pow(1 - x, 3);
-const spring = x => x >= 1 ? 1 : 1 - Math.exp(-6.2 * x) * Math.cos(8.2 * x);
 const lerp = (a, b, p) => a + (b - a) * p;
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeIn = x => x * x * x;
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const spring = x => x >= 1 ? 1 : 1 - Math.exp(-6.2 * x) * Math.cos(8.2 * x);
+const bouncy = x => x <= 0 ? 0 : 1 - Math.exp(-5 * x) * Math.cos(11 * x);          // more overshoot, for pops
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const noise1 = (x, seed = 0) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash(i + seed * 57), hash(i + 1 + seed * 57), u) * 2 - 1; };
+const px = v => v * K;
+const $ = id => document.getElementById(id);
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, p) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], p))).join(',')})`; };
+const rgba = (h, a) => `rgba(${hex(h).join(',')},${a})`;
+// decaying envelope after the latest hit in a sorted list: how the picture feels the beat
+function env(list, t, tau) { let lo = 0, hi = list.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (list[m].t <= t) { k = m; lo = m + 1; } else hi = m - 1; } return k < 0 ? 0 : Math.exp(-(t - list[k].t) / tau) * (list[k].v || 1); }
+const impulse = (t, t0, tau) => t < t0 ? 0 : Math.exp(-(t - t0) / tau);
+const sceneAt = t => { let s = SCENES[0]; for (const x of SCENES) if (x.t <= t) s = x; return s; };
 
-// ---------- Icons (inline SVG) ----------
+// ---------- icons (inline SVG) ----------
 const ICON = {
   speaker: (lvl) => `<svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/>${lvl > .05 ? '<path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>' : ''}${lvl > .5 ? '<path d="M18.5 5.5a9 9 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>' : ''}</svg>`,
   sun: `<svg width="32" height="32" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#FFD43B"/><g stroke="#FFD43B" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>`,
   airpods: `<svg width="40" height="34" viewBox="0 0 40 34"><g fill="#fff"><path d="M8 2a6 6 0 0 1 6 6c0 3-1.6 4.6-2.6 5.4V30a2.4 2.4 0 0 1-4.8 0V14A6 6 0 0 1 8 2z"/><path d="M32 2a6 6 0 0 0-6 6c0 3 1.6 4.6 2.6 5.4V30a2.4 2.4 0 0 0 4.8 0V14A6 6 0 0 0 32 2z"/></g></svg>`,
   battery: (lvl, color) => `<svg width="44" height="24" viewBox="0 0 44 24"><rect x="1.5" y="1.5" width="36" height="21" rx="6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><rect x="5" y="5" width="${29 * lvl}" height="14" rx="3.5" fill="${color}"/><rect x="39.5" y="8" width="3" height="8" rx="1.5" fill="rgba(255,255,255,.55)"/></svg>`,
   bolt: `<svg width="18" height="26" viewBox="0 0 12 20"><path d="M7 0L0 11h5l-1 9 8-12H7z" fill="#fff"/></svg>`,
-  moon: `<svg width="30" height="30" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="#B28CFF"/></svg>`,
   briefcase: `<svg width="32" height="30" viewBox="0 0 24 22"><rect x="2" y="6" width="20" height="14" rx="3" fill="#5AC8FA"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#5AC8FA" stroke-width="2" fill="none"/></svg>`,
   car: `<svg width="36" height="28" viewBox="0 0 26 20"><path d="M4 9l2.5-6h13L22 9h1.5A1.5 1.5 0 0 1 25 10.5V16h-2.5a2.5 2.5 0 0 1-5 0h-9a2.5 2.5 0 0 1-5 0H1v-5.5A1.5 1.5 0 0 1 2.5 9z" fill="#FF9F0A"/><path d="M7 8l1.5-3.5h9L19 8z" fill="#1c1c1e"/></svg>`,
   lock: (open) => `<svg width="28" height="32" viewBox="0 0 20 24"><rect x="2" y="10" width="16" height="13" rx="3" fill="#fff"/><path d="${open ? 'M6 10V7a4 4 0 0 1 8-1' : 'M6 10V7a4 4 0 0 1 8 0v3'}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`,
-  cal: `<svg width="30" height="30" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="18" rx="4" fill="#fff"/><rect x="2" y="4" width="20" height="6" rx="3" fill="#FF453A"/><rect x="2" y="7" width="20" height="3" fill="#FF453A"/></svg>`,
   video: `<svg width="34" height="24" viewBox="0 0 26 18"><rect x="1" y="2" width="16" height="14" rx="4" fill="#4C8BF5"/><path d="M18 7l7-4v12l-7-4z" fill="#4C8BF5"/></svg>`,
-  sunCloud: `<svg width="92" height="76" viewBox="0 0 46 38"><circle cx="16" cy="14" r="8" fill="#FFD43B"/><g stroke="#FFD43B" stroke-width="2.2" stroke-linecap="round"><path d="M16 1v3M3 14h3M6.8 4.8l2 2M25.2 4.8l-2 2"/></g><path d="M14 34a8 8 0 0 1 1.2-15.9A10 10 0 0 1 34 20a7 7 0 0 1 1 14z" fill="#fff"/></svg>`,
-  play: `<svg width="34" height="38" viewBox="0 0 16 18"><path d="M2 1l13 8-13 8z" fill="#fff"/></svg>`,
+  sunCloud: `<svg width="58" height="48" viewBox="0 0 46 38"><circle cx="16" cy="14" r="8" fill="#FFD43B"/><g stroke="#FFD43B" stroke-width="2.2" stroke-linecap="round"><path d="M16 1v3M3 14h3M6.8 4.8l2 2M25.2 4.8l-2 2"/></g><path d="M14 34a8 8 0 0 1 1.2-15.9A10 10 0 0 1 34 20a7 7 0 0 1 1 14z" fill="#fff"/></svg>`,
   pause: `<svg width="34" height="38" viewBox="0 0 16 18"><rect x="2" y="1" width="4.5" height="16" rx="1.5" fill="#fff"/><rect x="9.5" y="1" width="4.5" height="16" rx="1.5" fill="#fff"/></svg>`,
   next: `<svg width="40" height="26" viewBox="0 0 24 16"><path d="M1 1l10 7-10 7zM12 1l10 7-10 7z" fill="#fff"/></svg>`,
   prev: `<svg width="40" height="26" viewBox="0 0 24 16"><path d="M23 1L13 8l10 7zM12 1L2 8l10 7z" fill="#fff"/></svg>`,
   shuffle: `<svg width="26" height="22" viewBox="0 0 24 20"><path d="M2 5h4l10 10h5M2 15h4l3-3M13 8l3-3h5M18 2l3 3-3 3M18 12l3 3-3 3" stroke="#B28CFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   heart: `<svg width="26" height="24" viewBox="0 0 24 22"><path d="M12 21S2 14.5 2 7.5A5 5 0 0 1 12 5a5 5 0 0 1 10 2.5C22 14.5 12 21 12 21z" fill="#FF7AB8"/></svg>`,
+  check: `<svg width="22" height="18" viewBox="0 0 22 18"><path d="M2 9.5l6 6L20 2.5" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+// small white glyphs for the feature chip
+const GLYPH = {
+  note: '<path d="M9 17V5l10-2v12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17" r="2.8" fill="#fff"/><circle cx="16.5" cy="15" r="2.8" fill="#fff"/>',
+  speaker: '<path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 6a9 9 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  pods: '<path d="M6 4a4 4 0 0 1 4 4c0 2-1 3-1.8 3.6V19a1.7 1.7 0 0 1-3.4 0v-8A4 4 0 0 1 6 4zM18 4a4 4 0 0 0-4 4c0 2 1 3 1.8 3.6V19a1.7 1.7 0 0 0 3.4 0v-8A4 4 0 0 0 18 4z" fill="#fff"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="4" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+  car: '<path d="M4 11l2-5.5h12L20 11h1.2A1.3 1.3 0 0 1 22.5 12.3V17h-2.3a2.3 2.3 0 0 1-4.6 0H8.4a2.3 2.3 0 0 1-4.6 0H1.5v-4.7A1.3 1.3 0 0 1 2.8 11z" fill="#fff"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="#fff"/>',
+  bolt: '<path d="M13.5 2L5 13.5h5.5L9.5 22 19 9.5h-6z" fill="#fff"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="3" fill="#fff"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  unlock: '<rect x="5" y="11" width="14" height="10" rx="3" fill="#fff"/><path d="M8.5 11V8a3.5 3.5 0 0 1 6.7-1.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  home: '<path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#fff"/>',
+  sun: '<circle cx="12" cy="12" r="4.5" fill="#fff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g>',
 };
 
-// Album artwork: two fictional albums drawn as gradients.
+// two fictional albums, drawn as gradients
 const ART = [
   (s) => `<div style="width:${s}px;height:${s}px;border-radius:${s * .22}px;background:radial-gradient(circle at 30% 30%,#ffb86b,#ff4f8b 45%,#5b2bd6 85%);position:relative;overflow:hidden"><div style="position:absolute;left:18%;bottom:14%;width:64%;height:30%;border-radius:50% 50% 0 0;background:rgba(10,8,30,.75)"></div></div>`,
   (s) => `<div style="width:${s}px;height:${s}px;border-radius:${s * .22}px;background:linear-gradient(160deg,#3df5c4,#1a7bff 55%,#160f4a);position:relative;overflow:hidden"><div style="position:absolute;left:30%;top:22%;width:40%;height:40%;border-radius:50%;background:rgba(255,255,255,.85)"></div></div>`,
 ];
-const TRACKS = [{ title: 'Midnight Drive', artist: 'Neon Coast', tint: '#ff7ab8' }, { title: 'Ocean Static', artist: 'Lumen Park', tint: '#3df5c4' }];
+const TRACKS = [{ title: 'Midnight Drive', artist: 'Neon Coast', tint: '#ff7ab8', len: 214 }, { title: 'Ocean Static', artist: 'Lumen Park', tint: '#3df5c4', len: 187 }];
 
-// ---------- Island states (pt) ----------
-const SHAPES = {
-  idle:     { w: 188, h: 32, b: 10, e: 6 },
-  compact:  { w: 268, h: 32, b: 10, e: 6 },
-  calendar: { w: 348, h: 32, b: 10, e: 6 },
-  notif:    { w: 408, h: 32, b: 10, e: 6 },
-  locked:   { w: 244, h: 32, b: 10, e: 6 },
-  player:   { w: 520, h: 180, b: 34, e: 14 },
-  wide:     { w: 580, h: 196, b: 34, e: 14 },
+// wallpaper palettes: three glows over a base gradient, one per feature so every beat of the montage looks new
+const PAL = {
+  dead:   ['#7b829c', '#636a86', '#70789a', '#2c3050', '#11131f'],
+  brand:  ['#ff5c8a', '#506eff', '#8c46ff', '#1a1440', '#050611'],
+  music:  ['#ff4f8b', '#ff9a3d', '#7a3cff', '#2a1040', '#0a0616'],
+  hud:    ['#3da2ff', '#6fe3ff', '#5b5bff', '#0c1c44', '#04081a'],
+  pods:   ['#2fe0a0', '#38b6ff', '#1a8f7a', '#06302e', '#030f14'],
+  cal:    ['#4c8bf5', '#7a5cff', '#ff7ab8', '#131a4a', '#060718'],
+  leave:  ['#ff9f0a', '#ff5e3a', '#ffd43b', '#3a1608', '#120604'],
+  focus:  ['#5ac8fa', '#6a5cff', '#b28cff', '#101a4a', '#05061a'],
+  charge: ['#30d158', '#a3f55c', '#1fa37a', '#07301a', '#030f08'],
+  lock:   ['#b9c2d4', '#8e9ab8', '#6f7da6', '#1c2236', '#080a12'],
+  home:   ['#ff8a3d', '#ff5c8a', '#8c46ff', '#2a1238', '#0a0614'],
 };
+function paletteAt(t) {
+  const withPal = SCENES.filter(s => s.palette);
+  let i = -1; withPal.forEach((s, k) => { if (s.t <= t) i = k; });
+  if (i < 0) return PAL.dead;
+  const cur = PAL[withPal[i].palette], prev = i > 0 ? PAL[withPal[i - 1].palette] : PAL.dead, p = easeOut(seg(t, withPal[i].t, withPal[i].t + .28));
+  return p >= 1 ? cur : cur.map((c, k) => mix(prev[k], c, p));
+}
+const toHex = c => c[0] === '#' ? c : '#' + c.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
 
-// Island timeline: [time, shape, contentId]
-const ISLAND = [
-  [0, 'idle', null],
-  [3.0, 'compact', 'pulse'],
-  [3.55, 'idle', null],
-  [4.2, 'compact', 'music0'],
-  [7.4, 'player', 'player0'],
-  [10.6, 'notif', 'volume'],
-  [12.9, 'notif', 'brightness'],
-  [14.6, 'notif', 'airpods'],
-  [18.0, 'notif', 'calPeek'],
-  [19.8, 'wide', 'calendar'],
-  [23.2, 'notif', 'charging'],
-  [24.45, 'notif', 'focus'],
-  [25.7, 'notif', 'leave'],
-  [26.95, 'locked', 'locked'],
-  [27.75, 'notif', 'unlocked'],
-  [28.6, 'idle', null],
-  [29.5, 'wide', 'home'],
-  [33.2, 'compact', 'music0'],
-  [34.7, 'notif', 'peek1'],
-  [35.9, 'compact', 'music1'],
-  [37.0, 'idle', null],
-  [38.4, 'compact', 'music1'],
-  [43.6, 'idle', null],
-];
-
+// ---------- island states (pt) ----------
+const SHAPES = {
+  idle:    { w: 188, h: 32, b: 10, e: 6 },
+  compact: { w: 268, h: 32, b: 10, e: 6 },
+  notif:   { w: 408, h: 32, b: 10, e: 6 },
+  player:  { w: 520, h: 180, b: 34, e: 14 },
+  wide:    { w: 580, h: 196, b: 34, e: 14 },
+};
 function islandAt(t) {
   let i = 0;
   while (i + 1 < ISLAND.length && ISLAND[i + 1][0] <= t) i++;
-  const [t0, shape, content] = ISLAND[i];
-  const prev = i > 0 ? SHAPES[ISLAND[i - 1][1]] : SHAPES[shape];
-  const cur = SHAPES[shape];
-  const growing = cur.w * cur.h >= prev.w * prev.h;
-  const p = spring(seg(t, t0, t0 + (growing ? .62 : .5)));
+  const [t0, shape, content] = ISLAND[i], cur = SHAPES[shape], prev = i > 0 ? SHAPES[ISLAND[i - 1][1]] : cur;
+  const growing = cur.w * cur.h >= prev.w * prev.h, reveal = t0 === T0;
+  const p = (reveal ? bouncy : spring)(seg(t, t0, t0 + (growing ? .62 : .5)));
+  // while it travels, the pill stretches a little along the way it moves (squash and stretch)
   const s = { w: lerp(prev.w, cur.w, p), h: lerp(prev.h, cur.h, p), b: lerp(prev.b, cur.b, p), e: lerp(prev.e, cur.e, p) };
-  return { s, content, t0, local: t - t0, shape };
+  if (reveal) s.h += 14 * Math.sin(Math.PI * seg(t, t0, t0 + .22)) * (1 - seg(t, t0 + .22, t0 + .5));
+  return { s, content, t0, local: t - t0, shape, prevContent: i > 0 ? ISLAND[i - 1][2] : null };
 }
-
 function islandPath(w, h, bottom, ear) {
-  const top = Math.max(0, Math.min(ear, w / 4, h / 2));
-  const b = Math.max(0, Math.min(bottom, (w - 2 * top) / 2, h - top));
-  const l = -w / 2, r = w / 2;
+  const top = Math.max(0, Math.min(ear, w / 4, h / 2)), b = Math.max(0, Math.min(bottom, (w - 2 * top) / 2, h - top)), l = -w / 2, r = w / 2;
   return `M${l},0 Q${l + top},0 ${l + top},${top} L${l + top},${h - b} Q${l + top},${h} ${l + top + b},${h} L${r - top - b},${h} Q${r - top},${h} ${r - top},${h - b} L${r - top},${top} Q${r - top},0 ${r},0 Z`;
 }
 
-// ---------- Island content (drawn at K scale, sized to the shape) ----------
-const px = v => v * K;
-function wings(notchPx, left, right) {
+// ---------- island content (drawn at K scale, sized to the shape) ----------
+function wings(left, right) {
   return `<div style="display:flex;height:100%;align-items:center">
     <div style="flex:1;display:flex;justify-content:center;align-items:center;min-width:0">${left}</div>
-    <div style="width:${notchPx}px;flex:none"></div>
+    <div style="width:${px(NOTCH_W)}px;flex:none"></div>
     <div style="flex:1;display:flex;justify-content:center;align-items:center;min-width:0">${right}</div></div>`;
 }
+// the live waveform: each bar listens to a different part of the kit, so it dances to the actual soundtrack
 function bars(t, tint, n = 4, h = 26) {
+  const k = env(kicks, t, .16), c = env(claps, t, .12), hh = env(hats, t, .07), playing = t >= T0 && t < B(68.5);
   let out = '';
   for (let i = 0; i < n; i++) {
-    const v = (Math.sin(t * (6.2 + i * 1.4) + i * 1.9) + Math.sin(t * (3.7 + i * .8) + i)) / 4 + .5;
-    const hh = 6 + (h - 6) * (.18 + .82 * v);
-    out += `<div style="width:6px;height:${hh}px;border-radius:3px;background:${tint};margin:0 2.5px"></div>`;
+    const u = n === 1 ? 0 : i / (n - 1);
+    const v = playing ? clamp(.14 + .78 * k * (1 - u) * (1 - u) + .62 * c * Math.sin(Math.PI * u) + .6 * hh * u * u + .14 * (noise1(t * 9 + i * 3.1, i) + 1) / 2) : .12;
+    out += `<div style="width:6px;height:${6 + (h - 6) * v}px;border-radius:3px;background:${tint};margin:0 2.5px"></div>`;
   }
   return `<div style="display:flex;align-items:center;height:${h}px">${out}</div>`;
 }
-function hbar(frac, color, w = 104) {
-  return `<div style="width:${w}px;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden"><div style="width:${w * clamp(frac)}px;height:100%;background:${color};border-radius:5px"></div></div>`;
+function hbar(frac, color, w = 96) {
+  return `<div style="width:${w}px;height:12px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden"><div style="width:${w * clamp(frac)}px;height:100%;background:${color};border-radius:6px"></div></div>`;
 }
 const txt = (s, size = 22, weight = 700, color = '#fff') => `<span style="font-size:${size}px;font-weight:${weight};color:${color};white-space:nowrap">${s}</span>`;
 function ring(pct, label) {
   const r = 13, c = 2 * Math.PI * r;
-  return `<div style="display:flex;flex-direction:column;align-items:center;margin:0 7px"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="${r}" stroke="rgba(255,255,255,.2)" stroke-width="4" fill="none"/><circle cx="17" cy="17" r="${r}" stroke="#30D158" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 17 17)"/><text x="17" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${label}</text></svg></div>`;
+  return `<div style="display:flex;flex-direction:column;align-items:center;margin:0 6px"><svg width="42" height="42" viewBox="0 0 34 34"><circle cx="17" cy="17" r="${r}" stroke="rgba(255,255,255,.2)" stroke-width="4" fill="none"/><circle cx="17" cy="17" r="${r}" stroke="#30D158" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 17 17)"/><text x="17" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${label}</text></svg></div>`;
 }
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const two = (a, b) => `<div style="display:flex;flex-direction:column;align-items:center;line-height:1.15">${a}${b}</div>`;
 
-function content(id, local, t, s) {
-  const notchPx = px(NOTCH_W);
+function content(id, local, t) {
   switch (id) {
-    case 'pulse': return '';
-    case 'music0': case 'music1': {
-      const k = id === 'music0' ? 0 : 1;
-      return wings(notchPx, ART[k](px(20)), bars(t, TRACKS[k].tint));
+    case 'music0': {
+      const spin = bouncy(seg(t, T0 + .05, T0 + .6));
+      return wings(`<div style="transform:scale(${spin * (1 + .7 * impulse(t, P.music.words[5].t0 + .06, .12))}) rotate(${(1 - Math.min(1, spin)) * -140}deg)">${ART[0](px(20))}</div>`, bars(t, TRACKS[0].tint));
     }
-    case 'peek1':
-      return wings(notchPx, `<div style="transform:rotateY(${(1 - easeOut(seg(local, 0, .5))) * 180}deg)">${ART[1](px(20))}</div>`,
-        `<div style="overflow:hidden;width:${px(100)}px">${txt('Ocean Static', 22, 800)}</div>`);
-    case 'player0': {
-      const prog = .32 + local * .02;
-      const playing = local < 2.15 || local > 2.6;
-      return `<div style="padding:${px(NOTCH_H) + 14}px 46px 0;display:flex;flex-direction:column;gap:18px">
-        <div style="display:flex;gap:26px;align-items:center">${ART[0](px(60))}
-          <div style="display:flex;flex-direction:column;gap:6px">${txt(TRACKS[0].title, 34, 800)}${txt(TRACKS[0].artist, 26, 600, 'rgba(255,255,255,.6)')}</div>
-          <div style="margin-left:auto">${bars(t, TRACKS[0].tint, 5, 40)}</div></div>
-        <div style="display:flex;align-items:center;gap:16px">${txt(fmt(prog * 214), 18, 700, 'rgba(255,255,255,.6)')}
-          <div style="flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden"><div style="width:${prog * 100}%;height:100%;background:linear-gradient(90deg,#fff,${TRACKS[0].tint})"></div></div>
-          ${txt('3:34', 18, 700, 'rgba(255,255,255,.6)')}</div>
-        <div style="display:flex;justify-content:center;align-items:center;gap:64px">${ICON.shuffle}${ICON.prev}
-          <div style="transform:scale(${local > 2.1 && local < 2.35 ? .82 : 1})">${playing ? ICON.pause : ICON.play}</div>${ICON.next}${ICON.heart}</div></div>`;
+    case 'player': {
+      const flip = seg(t, TRACK_FLIP - .06, TRACK_FLIP + .34), k = t < TRACK_FLIP + .14 ? 0 : 1, tr = TRACKS[k];
+      const prog = k === 0 ? .32 + local * .004 : .01 + (t - TRACK_FLIP) * .005, slide = (1 - easeOut(seg(t, TRACK_FLIP + .14, TRACK_FLIP + .44))) * (k ? 1 : 0);
+      return `<div style="position:relative;height:100%"><div style="padding:${px(NOTCH_H) + 14}px 46px 0;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;gap:26px;align-items:center"><div style="transform:perspective(600px) rotateY(${easeInOut(flip) * 180 + (k ? 180 : 0)}deg)">${ART[k](px(60))}</div>
+          <div style="display:flex;flex-direction:column;gap:6px;transform:translateX(${slide * 60}px);opacity:${1 - slide}">${txt(tr.title, 34, 800)}${txt(tr.artist, 26, 600, 'rgba(255,255,255,.6)')}</div>
+          <div style="margin-left:auto">${bars(t, tr.tint, 5, 40)}</div></div>
+        <div style="display:flex;align-items:center;gap:16px">${txt(fmt(prog * tr.len), 18, 700, 'rgba(255,255,255,.6)')}
+          <div style="flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden"><div style="width:${prog * 100}%;height:100%;background:linear-gradient(90deg,#fff,${tr.tint})"></div></div>
+          ${txt(fmt(tr.len), 18, 700, 'rgba(255,255,255,.6)')}</div>
+        <div style="display:flex;justify-content:center;align-items:center;gap:64px">${ICON.shuffle}${ICON.prev}${ICON.pause}
+          <div style="transform:scale(${1 + .35 * impulse(t, TRACK_FLIP, .12)})">${ICON.next}</div>${ICON.heart}</div></div></div>`;
     }
     case 'volume': {
-      const steps = [.38, .44, .5, .56, .63, .69, .75];
-      const lvl = steps[Math.min(steps.length - 1, Math.floor(local / .28))];
-      return wings(notchPx, ICON.speaker(lvl), `<div style="display:flex;align-items:center;gap:12px">${hbar(lvl, '#fff')}${txt(Math.round(lvl * 100) + '%', 20, 700)}</div>`);
+      let n = 0; for (const s of VOLUME_STEPS) if (t >= s) n++;
+      const lvl = .38 + n * .0625, bump = impulse(t, VOLUME_STEPS[Math.max(0, n - 1)], .07) * (n ? 1 : 0);
+      return wings(`<div style="transform:scale(${1 + .18 * bump})">${ICON.speaker(lvl)}</div>`, `<div style="display:flex;align-items:center;gap:10px">${hbar(lvl, '#fff')}${txt(Math.round(lvl * 100) + '%', 23, 800)}</div>`);
     }
     case 'brightness': {
-      const lvl = .45 + .4 * easeInOut(seg(local, .1, 1.2));
-      return wings(notchPx, ICON.sun, `<div style="display:flex;align-items:center;gap:12px">${hbar(lvl, '#FFD43B')}${txt(Math.round(lvl * 100) + '%', 20, 700)}</div>`);
+      const lvl = .45 + .5 * easeInOut(seg(local, .1, .8));
+      return wings(`<div style="transform:rotate(${lvl * 120}deg) scale(${.85 + .3 * lvl})">${ICON.sun}</div>`, `<div style="display:flex;align-items:center;gap:10px">${hbar(lvl, '#FFD43B')}${txt(Math.round(lvl * 100) + '%', 23, 800)}</div>`);
     }
     case 'airpods': {
-      const p = easeOut(seg(local, .2, .9));
-      return wings(notchPx, `<div style="transform:scale(${.6 + .4 * spring(seg(local, 0, .7))})">${ICON.airpods}</div>`,
-        `<div style="display:flex;align-items:center">${ring(.8 * p, 'L')}${ring(.75 * p, 'R')}${txt('80%', 20, 800)}</div>`);
+      const p = easeOut(seg(t, P.pods.words[2].t0 - .05, P.pods.words[3].t0 + .25)), done = bouncy(seg(t, P.pods.words[3].t0, P.pods.words[3].t0 + .5));
+      return wings(`<div style="transform:scale(${.5 + .5 * bouncy(seg(local, 0, .6))}) rotate(${(1 - spring(seg(local, 0, .7))) * -20}deg)">${ICON.airpods}</div>`,
+        `<div style="display:flex;align-items:center">${ring(.8 * p, 'L')}${ring(.75 * p, 'R')}<div style="transform:scale(${.7 + .3 * done})">${txt(Math.round(80 * p) + '%', 25, 800)}</div></div>`);
     }
     case 'calPeek':
-      return wings(notchPx, ICON.video, txt('Design Review · in 8 min', 21, 700));
+      return wings(`<div style="transform:scale(${.5 + .5 * bouncy(seg(local, 0, .5))})">${ICON.video}</div>`, two(txt('Design Review', 21, 800), txt('in 8 min', 18, 800, '#FF9F0A')));
     case 'calendar': {
-      const click = local > 2.05 && local < 2.35;
+      const press = impulse(t, JOIN, .09), joined = t >= JOIN + .12, ok = bouncy(seg(t, JOIN + .12, JOIN + .6));
       const row = (time, title, color, extra = '') => `<div style="display:flex;align-items:center;gap:18px;padding:12px 18px;border-radius:20px;background:rgba(255,255,255,.07)">
         <div style="width:6px;height:44px;border-radius:3px;background:${color}"></div>
-        <div style="display:flex;flex-direction:column">${txt(title, 26, 800)}${txt(time, 19, 600, 'rgba(255,255,255,.55)')}</div><div style="margin-left:auto">${extra}</div></div>`;
-      return `<div style="padding:${px(NOTCH_H) + 12}px 40px 0;display:flex;flex-direction:column;gap:12px">
-        <div style="display:flex;justify-content:space-between;align-items:baseline">${txt('Today', 30, 800)}${txt('3 events', 20, 600, 'rgba(255,255,255,.55)')}</div>
-        ${row('10:00 – 10:30 · in 8 min', 'Design Review', '#FF9F0A', `<div style="padding:12px 26px;border-radius:999px;background:${click ? '#2f6fe0' : '#4C8BF5'};transform:scale(${click ? .92 : 1});font-size:22px;font-weight:800">Join Zoom</div>`)}
+        <div style="display:flex;flex-direction:column">${txt(title, 31, 800)}${txt(time, 21, 600, 'rgba(255,255,255,.6)')}</div><div style="margin-left:auto">${extra}</div></div>`;
+      const btn = `<div style="display:flex;align-items:center;gap:10px;padding:14px 30px;border-radius:999px;background:${joined ? '#30D158' : '#4C8BF5'};transform:scale(${1 - .14 * press + .08 * (joined ? 1 - Math.min(1, ok) : 0)});font-size:27px;font-weight:800;white-space:nowrap;box-shadow:0 0 ${joined ? 26 : 0}px rgba(48,209,88,.7)">${joined ? `<span style="display:inline-flex;transform:scale(${ok})">${ICON.check}</span>Joining…` : 'Join Zoom'}</div>`;
+      return `<div style="padding:${px(NOTCH_H) + 8}px 40px 0;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">${txt('Today', 32, 800)}${txt('3 events', 21, 600, 'rgba(255,255,255,.55)')}</div>
+        ${row('10:00 – 10:30 · in 8 min', 'Design Review', '#FF9F0A', btn)}
         ${row('13:00 – 14:00 · Kitchen Table, Osu', 'Lunch with Ama', '#30D158')}</div>`;
     }
-    case 'charging':
-      return wings(notchPx, `<div style="display:flex;align-items:center;gap:6px">${ICON.battery(.85, '#30D158')}<div style="opacity:${.55 + .45 * Math.abs(Math.sin(local * 5))}">${ICON.bolt}</div></div>`,
-        `<div style="display:flex;flex-direction:column;align-items:center">${txt('Charging', 22, 800)}${txt('85%', 18, 700, 'rgba(255,255,255,.6)')}</div>`);
-    case 'focus':
-      return wings(notchPx, ICON.briefcase, `<div style="display:flex;flex-direction:column;align-items:center">${txt('Work', 22, 800, '#5AC8FA')}${txt('Focus On', 18, 700, 'rgba(255,255,255,.6)')}</div>`);
     case 'leave':
-      return wings(notchPx, ICON.car, `<div style="display:flex;flex-direction:column;align-items:center">${txt('Leave now · 12 min', 22, 800)}${txt('Lunch with Ama', 18, 700, 'rgba(255,255,255,.6)')}</div>`);
-    case 'locked':
-      return wings(px(NOTCH_W), ICON.lock(false), '');
-    case 'unlocked':
-      return wings(notchPx, `<div style="transform:rotate(${-12 * Math.sin(seg(local, 0, .5) * Math.PI)}deg)">${ICON.lock(true)}</div>`, txt('Unlocked', 22, 800));
+      return wings(`<div style="transform:translateX(${(1 - easeOut(seg(local, 0, .3))) * -40}px)">${ICON.car}</div>`, two(txt('Leave now', 22, 800, '#FF9F0A'), txt('12 min to Lunch', 18, 700, 'rgba(255,255,255,.7)')));
+    case 'focus':
+      return wings(`<div style="transform:scale(${.5 + .5 * bouncy(seg(local, 0, .5))})">${ICON.briefcase}</div>`, two(txt('Work', 22, 800, '#5AC8FA'), txt('Focus On', 18, 700, 'rgba(255,255,255,.6)')));
+    case 'charging':
+      return wings(`<div style="display:flex;align-items:center;gap:6px">${ICON.battery(.2 + .65 * easeOut(seg(local, 0, .5)), '#30D158')}<div style="opacity:${.55 + .45 * Math.abs(Math.sin(local * 9))}">${ICON.bolt}</div></div>`,
+        two(txt('Charging', 22, 800), txt('85%', 18, 700, 'rgba(255,255,255,.6)')));
+    case 'unlocked': {
+      const open = local > .16;
+      return wings(`<div style="transform:rotate(${-14 * Math.sin(seg(local, .16, .6) * Math.PI)}deg) scale(${1 + .2 * impulse(local, .16, .1)})">${ICON.lock(open)}</div>`, txt(open ? 'Unlocked' : 'Locked', 22, 800));
+    }
     case 'home': {
+      const inn = (d) => { const p = easeOut(seg(local, .1 + d, .45 + d)); return `opacity:${p};transform:translateY(${(1 - p) * 16}px)`; };
       const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
       const strip = days.map((d, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:40px">${txt(d, 16, 700, 'rgba(255,255,255,.5)')}
         <div style="width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;${i === 1 ? 'background:#fff;color:#000;' : ''}font-size:20px;font-weight:800">${14 + i}</div></div>`).join('');
-      const ev = (time, title, color) => `<div style="display:flex;gap:14px;align-items:center">${`<div style="width:6px;height:38px;border-radius:3px;background:${color}"></div>`}<div style="display:flex;flex-direction:column">${txt(title, 23, 800)}${txt(time, 17, 600, 'rgba(255,255,255,.55)')}</div></div>`;
+      const ev = (time, title, color) => `<div style="display:flex;gap:14px;align-items:center"><div style="width:6px;height:38px;border-radius:3px;background:${color}"></div><div style="display:flex;flex-direction:column">${txt(title, 23, 800)}${txt(time, 17, 600, 'rgba(255,255,255,.55)')}</div></div>`;
       return `<div style="padding:${px(NOTCH_H) + 10}px 40px 0;display:flex;gap:30px">
         <div style="display:flex;flex-direction:column;gap:12px;width:430px">
-          <div style="display:flex;align-items:center;gap:18px">${txt('Tuesday', 40, 800)}${txt('15 Dec', 28, 700, 'rgba(255,255,255,.55)')}</div>
-          <div style="display:flex;gap:18px">${strip}</div>
-          <div style="display:flex;align-items:center;gap:14px">${ICON.sunCloud.replace('width="92" height="76"', 'width="58" height="48"')}${txt('29°', 38, 800)}${txt('H 31° · L 24° · Accra', 19, 700, 'rgba(255,255,255,.6)')}</div></div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:14px 22px;border-radius:24px;background:rgba(255,255,255,.07)">
+          <div style="display:flex;align-items:center;gap:18px;${inn(0)}">${txt('Tuesday', 40, 800)}${txt('15 Dec', 28, 700, 'rgba(255,255,255,.55)')}</div>
+          <div style="display:flex;gap:18px;${inn(.09)}">${strip}</div>
+          <div style="display:flex;align-items:center;gap:14px;${inn(.18)}">${ICON.sunCloud}${txt('29°', 38, 800)}${txt('H 31° · L 24° · Accra', 19, 700, 'rgba(255,255,255,.6)')}</div></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:14px 22px;border-radius:24px;background:rgba(255,255,255,.07);${inn(.27)}">
           ${txt('Up next', 18, 800, 'rgba(255,255,255,.5)')}${ev('10:00 · in 8 min', 'Design Review', '#FF9F0A')}${ev('13:00', 'Lunch with Ama', '#30D158')}${ev('16:30', 'Gym', '#BF5AF2')}</div></div>`;
     }
   }
   return '';
 }
-const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-// ---------- Captions: [start, end, html, top offset] ----------
-const CAPS = [
-  [0.15, 1.6, `<div style="font-size:96px">You paid for<br>the <span class="hl">notch</span>.</div>`],
-  [1.6, 2.95, `<div style="font-size:96px">It does…<br><span style="opacity:.5">nothing.</span></div>`],
-  [2.95, 4.3, `<div style="font-size:110px">Until <span class="hl">now.</span></div>`],
-  [4.3, 7.2, `<div style="font-size:84px">Meet <span class="hl">Eeeiland</span></div><div class="sub" style="font-size:44px;margin-top:22px">The Dynamic Island for your Mac</div>`],
-  [7.2, 10.5, `<div style="font-size:84px">Your music.<br><span class="hl">Right in the notch.</span></div><div class="sub" style="font-size:40px;margin-top:20px">Live waveform · hover to expand</div>`],
-  [10.5, 14.5, `<div style="font-size:84px">Volume &amp; brightness,<br><span class="hl">reimagined.</span></div>`],
-  [14.5, 17.9, `<div style="font-size:84px">AirPods in?<br><span class="hl">Battery at a glance.</span></div>`],
-  [17.9, 23.1, `<div style="font-size:84px">Never late to<br>a meeting <span class="hl">again.</span></div><div class="sub" style="font-size:40px;margin-top:20px">One-click Join · time to leave</div>`],
-  [23.1, 24.4, `<div style="font-size:100px">Charging.</div>`],
-  [24.4, 25.65, `<div style="font-size:100px">Focus.</div>`],
-  [25.65, 26.9, `<div style="font-size:100px">Time to leave.</div>`],
-  [26.9, 28.55, `<div style="font-size:100px">Lock screen.</div>`],
-  [28.55, 33.1, `<div style="font-size:88px">Hover.<br><span class="hl">It all opens up.</span></div><div class="sub" style="font-size:40px;margin-top:20px">Date · weather · what's next</div>`],
-  [33.1, 38.3, `<div style="font-size:88px">Swipe to <span class="hl">skip.</span><br>Swipe to <span class="hl">dismiss.</span></div>`],
-  [38.3, 41.2, `<div style="font-size:88px">Got a MacBook<br>with a <span class="hl">notch?</span></div>`],
-  [41.2, 43.9, `<div style="font-size:104px">You need <span class="hl">this.</span></div>`],
-];
-
-// Cursor keyframes in stage px: [t, x, y, opacity]
-const NX = 1200, NY = 60;
-const CURSOR = [
-  [6.3, 1500, 520, 0], [6.6, 1500, 520, 1], [7.2, NX + 40, NY + 14, 1], [10.4, NX + 40, NY + 14, 1], [10.6, NX + 260, 420, 0],
-  [19.0, 1550, 520, 0], [19.3, 1550, 520, 1], [19.7, NX + 120, NY + 20, 1], [21.4, NX + 290, NY + 150, 1], [22.9, NX + 290, NY + 150, 1], [23.1, NX + 380, 520, 0],
-  [29.0, 900, 500, 0], [29.2, 900, 500, 1], [29.55, NX - 20, NY + 14, 1], [32.9, NX - 20, NY + 14, 1], [33.1, NX - 120, 420, 0],
-];
-function cursorAt(t) {
-  if (t < CURSOR[0][0]) return null;
-  let i = 0; while (i + 1 < CURSOR.length && CURSOR[i + 1][0] <= t) i++;
-  const a = CURSOR[i], b = CURSOR[i + 1] || a;
-  const p = b === a ? 1 : easeInOut(seg(t, a[0], b[0]));
-  return { x: lerp(a[1], b[1], p), y: lerp(a[2], b[2], p), o: lerp(a[3], b[3], p) };
+// ---------- the face: the app icon as live SVG. e = 0 calm … 1 shocked (exactly the icon in marketing/icon) ----------
+function face(e, { look = [0, 0], blink = 0, id = 'f', halo = 0 } = {}) {
+  const E = Math.max(0, e), notch = (cx, top, w, h, ear, r) => { const l = cx - w / 2, rr = cx + w / 2, b = top + h; return `M${l - ear},${top} Q${l},${top} ${l},${top + ear} L${l},${b - r} Q${l},${b} ${l + r},${b} L${rr - r},${b} Q${rr},${b} ${rr},${b - r} L${rr},${top + ear} Q${rr},${top} ${rr + ear},${top} Z`; };
+  const ry = lerp(60, 106, E) * (1 - .92 * blink), rx = lerp(86, 96, E), ey = lerp(476, 452, E);
+  const pr = lerp(42, 34, Math.min(1, E)), lx = look[0] * 26, ly = look[1] * 30 * (1 - blink);
+  const by = (1 - Math.min(1, E)) * 52, bq = lerp(300, 250, E);
+  const mw = lerp(84, 136, E), mh = lerp(30, 214, E), my = lerp(706, 608, E) + (214 - Math.min(214, mh)) * 0, tongue = seg(E, .45, .9);
+  const lines = seg(E, .35, 1), drop = seg(E, .5, 1), lineLen = .4 + .6 * lines;
+  const sl = (x1, y1, x2, y2) => `<path d="M${lerp(x2, x1, lineLen)},${lerp(y2, y1, lineLen)} L${x2},${y2}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%" style="overflow:visible;display:block">
+  <defs>
+    <linearGradient id="${id}bg" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#2B2D6E"/><stop offset="1" stop-color="#07071A"/></linearGradient>
+    <radialGradient id="${id}sheen" cx="0.3" cy="0.12" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${id}mouth" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stop-color="#0B0B22"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <linearGradient id="${id}tongue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6B6B"/><stop offset="1" stop-color="#D93A4A"/></linearGradient>
+    <linearGradient id="${id}drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FAFF"/><stop offset="1" stop-color="#7FE0FF"/></linearGradient>
+    <clipPath id="${id}sq"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+    <clipPath id="${id}mc"><rect x="${512 - mw / 2}" y="${my}" width="${mw}" height="${mh}" rx="${Math.min(mw, mh) / 2}"/></clipPath>
+    <filter id="${id}shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity="0.32"/></filter>
+    <filter id="${id}glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${10 + 10 * halo}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g filter="url(#${id}shadow)"><rect x="100" y="100" width="824" height="824" rx="186" fill="url(#${id}bg)"/></g>
+  <g clip-path="url(#${id}sq)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#${id}sheen)"/>
+    <path d="${notch(512, 100, 236, 64, 16, 26)}" fill="#000"/>
+    <circle cx="512" cy="128" r="9" fill="#1E2A3A" opacity="0.9"/>
+    <g stroke="#fff" stroke-width="20" stroke-linecap="round" opacity="${.9 * lines}" filter="url(#${id}glow)">
+      ${sl(196, 300, 250, 338)}${sl(178, 392, 240, 404)}${sl(828, 300, 774, 338)}${sl(846, 392, 784, 404)}
+    </g>
+    <g fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" filter="url(#${id}glow)">
+      <path d="M296,${318 + by} Q368,${bq + by} 438,${300 + by}"/>
+      <path d="M586,${300 + by} Q656,${bq + by} 728,${318 + by}"/>
+    </g>
+    <g filter="url(#${id}glow)">
+      <ellipse cx="372" cy="${ey}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#fff" stroke-width="18"/>
+      <ellipse cx="652" cy="${ey}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#fff" stroke-width="18"/>
+    </g>
+    <g opacity="${1 - seg(blink, .5, .9)}">
+      <circle cx="${378 + lx}" cy="${ey - 6 + ly}" r="${pr}" fill="#0B0B22"/><circle cx="${646 + lx}" cy="${ey - 6 + ly}" r="${pr}" fill="#0B0B22"/>
+      <circle cx="${390 + lx}" cy="${ey - 20 + ly}" r="11" fill="#fff"/><circle cx="${658 + lx}" cy="${ey - 20 + ly}" r="11" fill="#fff"/>
+    </g>
+    <g filter="url(#${id}glow)">
+      <rect x="${512 - mw / 2}" y="${my}" width="${mw}" height="${mh}" rx="${Math.min(mw, mh) / 2}" fill="url(#${id}mouth)" stroke="#fff" stroke-width="14"/>
+    </g>
+    <g clip-path="url(#${id}mc)" opacity="${tongue}"><path d="M462,${778 + (1 - tongue) * 40} Q512,${734 + (1 - tongue) * 40} 562,${778 + (1 - tongue) * 40} Q562,812 512,814 Q462,812 462,${778 + (1 - tongue) * 40} Z" fill="url(#${id}tongue)"/></g>
+    <g opacity="${drop}" transform="translate(0 ${(1 - drop) * -34})">
+      <path d="M806,214 C806,214 774,266 774,290 C774,312 789,326 806,326 C823,326 838,312 838,290 C838,266 806,214 806,214 Z" fill="url(#${id}drop)" stroke="#fff" stroke-width="10"/>
+      <ellipse cx="797" cy="290" rx="7" ry="12" fill="#fff" opacity="0.8"/>
+    </g>
+  </g>
+</svg>`;
 }
 
-// Camera: follows the island (closer while collapsed, eases back when it expands), a push-in on
-// the hook, then a pull back to the whole laptop.
-const TOPY = 470;
+// ---------- camera: where the island's anchor sits in the frame, and how big ----------
+const HOOK = t => ({ k: lerp(1.3, 2.25, easeOut(seg(t, 0, .55))) + .17 * seg(t, .55, T0), ay: 430 });
+const AY = 520, MAXK = 1.7;
+// the island always fills the frame's width: the camera eases to whatever the next shape needs
+const fitOf = shape => clamp(900 / px(SHAPES[shape].w), .5, MAXK);
+function fitAt(t) {
+  let fit = fitOf(ISLAND[0][1]);
+  for (let i = 1; i < ISLAND.length && ISLAND[i][0] - .3 <= t; i++) {
+    const next = fitOf(ISLAND[i][1]), t0 = ISLAND[i][0];
+    fit = lerp(fit, next, next < fit ? easeInOut(seg(t, t0 - .26, t0 + .14)) : easeInOut(seg(t, t0 + .02, t0 + .5)));   // pull back early, push in late
+  }
+  return fit;
+}
 function camera(t) {
-  const { s } = islandAt(t);
-  let k = Math.min(1.45, 960 / px(s.w));
-  k *= 1 + .06 * easeInOut(seg(t, 0, 3)) * (1 - easeInOut(seg(t, 3, 3.5)));
-  let c = { k, x: 540 - 1200 * k, y: TOPY - 34 * k };
-  const wide = { k: .42, x: 540 - 1200 * .42, y: 620 - 34 * .42 };
-  if (t >= 38.2) { const p = easeInOut(seg(t, 38.2, 39.6)); c = { k: lerp(c.k, wide.k, p), x: lerp(c.x, wide.x, p), y: lerp(c.y, wide.y, p) }; }
-  return c;
+  const fit = fitAt(t);
+  let k, ay;
+  if (t < T0) ({ k, ay } = HOOK(t));
+  else if (t < B(4) - .1) { const p = bouncy(seg(t, T0, T0 + .55)), h = HOOK(T0); k = lerp(h.k, 1.5, p); ay = lerp(h.ay, AY, Math.min(1, p)); }
+  else if (t < B(8) - .2) { const p = easeInOut(seg(t, B(4) - .1, B(4) + .55)); k = lerp(1.5, .42, p) * (1 + .045 * seg(t, B(4) + .4, B(8) - .2)); ay = lerp(AY, 420, p); }   // wide shot, drifting in
+  else { const p = easeInOut(seg(t, B(8) - .2, B(8) + .22)); k = lerp(.42 * 1.045, fit, p); ay = lerp(420, AY, p); }
+  if (t >= B(69.5)) ({ k, ay } = HOOK(0));                               // the loop: back where we started
+  // punches on the cuts, a zoom-through into the brand scene, shakes on the impacts
+  let punch = 0;
+  for (const sc of SCENES) if (sc.chip && !sc.whip && sc.id !== 'music') punch += .07 * impulse(t, sc.t, .11);
+  punch += .05 * impulse(t, B(27), .1) + .05 * impulse(t, B(12), .1) + .05 * impulse(t, B(39), .1) + .035 * impulse(t, TRACK_FLIP, .08);
+  k *= 1 + punch + (t >= B(8) && t < B(44) ? .011 * env(kicks, t, .09) : 0);
+  const zin = t < B(44) + .2 ? easeIn(seg(t, B(44) - .22, B(44) + .02)) : 0; k *= 1 + 2.2 * zin;
+  let shake = 16 * impulse(t, T0, .16) + 5 * impulse(t, P.hook2b.t0 + .16, .1) + 3 * impulse(t, JOIN, .07) + 3 * impulse(t, B(12), .07) + 6 * impulse(t, P.meet.words[1].t0, .1);
+  for (const c of CLICKS) if (c.kind === 'dead') shake += 2.5 * impulse(t, c.t, .06);
+  const ax = 540 + shake * noise1(t * 38, 1), sy = shake * noise1(t * 41, 2);
+  // the dead notch shakes its head when poked
+  let nudge = 0; for (const c of CLICKS) if (c.kind === 'dead') nudge += Math.sin((t - c.t) * 46) * impulse(t, c.t, .09) * 9;
+  // whip pans through the rapid-fire run: the shot slides out one way and the next one slides in
+  let whip = 0, blurX = 0;
+  for (const sc of SCENES) if (sc.whip) {
+    const o = seg(t, sc.t - .1, sc.t), i = seg(t, sc.t, sc.t + .2);
+    if (o > 0 && o < 1) { whip += -sc.whip * 900 * easeIn(o); blurX = Math.max(blurX, 60 * o); }
+    if (t >= sc.t && i < 1) { whip += sc.whip * 900 * (1 - easeOut(i)); blurX = Math.max(blurX, 60 * (1 - i) * (1 - i)); }
+  }
+  const zoomBlur = 14 * Math.sin(Math.PI * seg(t, B(8) - .2, B(8) + .22)) + 22 * zin + 10 * Math.sin(Math.PI * seg(t, B(4) - .1, B(4) + .55));
+  const rot = 1.4 * impulse(t, T0, .2) * noise1(t * 20, 3) + (shake > .5 ? .25 * noise1(t * 30, 4) : 0);
+  return { k, ax: ax + whip, ay: ay + sy, rot, blurX, blur: zoomBlur, nudge, whip };
+}
+const toFrame = (cam, x, y) => { const r = cam.rot * Math.PI / 180, dx = (x - NX) * cam.k, dy = (y - NY) * cam.k; return [cam.ax + dx * Math.cos(r) - dy * Math.sin(r), cam.ay + dx * Math.sin(r) + dy * Math.cos(r)]; };
+
+// ---------- cursor ----------
+function cursorAt(t, cam) {
+  let i = -1; CURSOR.forEach((k, j) => { if (k.t <= t) i = j; });
+  if (i < 0 || i === CURSOR.length - 1) return null;
+  const a = CURSOR[i], b = CURSOR[i + 1], p = easeInOut(seg(t, a.t, b.t)), pos = k => k.frame ? [k.x, k.y] : toFrame(cam, k.x, k.y);
+  const [ax, ay] = pos(a), [bx, by] = pos(b), o = lerp(a.o, b.o, p);
+  return o <= 0 ? null : { x: lerp(ax, bx, p), y: lerp(ay, by, p), o };
 }
 
-const $ = id => document.getElementById(id);
-let lastContentKey = '';
+// ---------- text fitting ----------
+const mctx = document.createElement('canvas').getContext('2d');
+const widths = {};
+function width(text, size, family = '"Avenir Next"', weight = 900) { const key = family + weight + text; if (!(key in widths)) { mctx.font = `${weight} 100px ${family}`; widths[key] = mctx.measureText(text).width / 100; } return widths[key] * size; }
+function fitSize(lines, base, max) { let w = 0; for (const l of lines) w = Math.max(w, width(l.map(x => x.text).join(' ').toUpperCase(), base)); return Math.min(base, base * max / w); }
+
+// ---------- captions: words pop in as they are spoken; the keywords stay gold ----------
+function wordSpan(w, t, box, saying) {
+  const a = seg(t, w.t0 - .03, w.t0 + .13), pop = bouncy(a * 1.0);
+  const color = w.em ? GOLD : w.dim ? '#9aa0b8' : '#fff';
+  // karaoke: the word being spoken sits on a violet block
+  const block = box && saying ? `background:${VIOLET};box-shadow:0 0 0 ${box}px ${VIOLET}, 0 14px 40px rgba(106,76,255,.6);border-radius:${box}px;` : '';
+  return `<span class="w" style="opacity:${a > 0 ? 1 : 0};color:${color};transform:translateY(${(1 - Math.min(1, pop)) * 30}px) scale(${.55 + .45 * pop + (saying ? .05 : 0)}) rotate(${saying && box ? -1.5 : 0}deg);${w.em && a > 0 ? `text-shadow:0 0 ${28 + 30 * impulse(t, w.t0, .25)}px ${rgba(GOLD, .55)};` : 'text-shadow:0 10px 26px rgba(0,0,0,.5);'}${block}">${w.text}</span>`;
+}
+function cardHTML(c, t) {
+  const hero = c.style === 'hero', size = fitSize(c.lines, hero ? 196 : 108, hero ? 776 : 760), out = c.cut ? 0 : seg(t, c.t1 - .13, c.t1 - .02);
+  if (t < c.t0 - .05 || t >= c.t1 || out >= 1) return '';
+  let y = hero ? 1090 : 1300, extra = '';
+  if (c.phrase === 'hook2b') {              // "NOTHING." drops like a dead weight
+    const d = seg(t, c.t0, c.t0 + .16); extra = `transform:translateY(${(1 - easeIn(d)) * -90 + 6 * Math.sin((t - c.t0) * 40) * impulse(t, c.t0 + .16, .09)}px) rotate(${-3 * easeOut(seg(t, c.t0 + .16, c.t0 + .5))}deg);`;
+  }
+  if (c.phrase === 'hook3') {               // "UNTIL NOW." holds its breath: the letters spread as the riser climbs
+    const p = seg(t, c.t0, T0); extra = `letter-spacing:${-1 + 14 * easeIn(p)}px;transform:scale(${1 + .08 * easeIn(p)});filter:brightness(${1 + .5 * p});`;
+  }
+  const h = c.lines.length * size * 1.04;
+  let now = null; for (const l of c.lines) for (const w of l) if (t >= w.t0 - .03) now = w;          // the word being spoken
+  if (now && t > now.t1 + .12) now = null;
+  const lines = c.lines.map(l => `<div>${l.map(w => wordSpan(w, t, hero ? 0 : 9, w === now)).join('<span class="w"> </span>')}</div>`).join('');
+  return `<div class="card display" style="top:${y - h / 2}px;font-size:${size}px;opacity:${1 - out};transform:translateY(${-34 * easeIn(out)}px) scale(${1 - .1 * out});filter:blur(${10 * out}px)"><div style="${extra}">${lines}</div></div>`;
+}
+
+// the hand-drawn arrow from "THE NOTCH." up to the notch itself
+function arrowSVG(t) {
+  const p = easeInOut(seg(t, P.hook1.words[4].t0 - .02, P.hook1.words[4].t0 + .42)), out = seg(t, P.hook2a.t0 - .2, P.hook2a.t0);
+  if (p <= 0 || out >= 1) return '';
+  const len = 820, wob = 3 * Math.sin(t * 16);
+  return `<svg class="abs" style="left:0;top:0;opacity:${1 - out}" width="1080" height="1920" viewBox="0 0 1080 1920"><g fill="none" stroke="${GOLD}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" filter="drop-shadow(0 6px 14px rgba(0,0,0,.5))" transform="translate(${wob} 0)">
+    <path d="M150,1245 C10,1080 20,780 262,628" stroke-dasharray="${len}" stroke-dashoffset="${len * (1 - p)}"/>
+    <path d="M262,628 l-74,6 M262,628 l-22,70" opacity="${seg(p, .85, 1)}"/></g></svg>`;
+}
+
+// "NOTHING.": the notch is asleep
+function zzzHTML(t, cam) {
+  const t0 = P.hook2b.t0 + .08; if (t < t0 || t >= T0) return '';
+  const [x0, y0] = toFrame(cam, NX + 60, NY - 34);
+  return [0, 1, 2].map(i => { const p = seg(t, t0 + i * .2, t0 + i * .2 + 1); if (p <= 0 || p >= 1) return '';
+    return `<div class="abs display" style="left:${x0 + i * 78 + 90 * p}px;top:${y0 - 70 - i * 26 - 150 * p}px;font-size:${64 + i * 26}px;font-style:italic;color:#b4bad2;opacity:${Math.sin(Math.PI * p) * .95};transform:rotate(${-14 + 26 * p}deg);-webkit-text-stroke:8px ${INK};paint-order:stroke fill">Z</div>`; }).join('');
+}
+
+// ---------- props: a big sticker under the island that shows what each feature is reacting to ----------
+const PROP_Y = 925;
+const tile = (inner, col, size = 280) => `<div style="width:${size}px;height:${size}px;border-radius:${size * .25}px;background:linear-gradient(150deg,${mix(col, '#ffffff', .38)},${col} 52%,${mix(col, '#000000', .4)});box-shadow:0 30px 90px ${rgba(col, .55)},inset 0 3px 0 rgba(255,255,255,.45),inset 0 -8px 18px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;position:relative">${inner}</div>`;
+const glyph = (name, size = 170) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))">${GLYPH[name]}</svg>`;
+const keycap = (name, label, press, on) => `<div style="width:216px;height:216px;border-radius:46px;background:linear-gradient(#41444e,#16171c);box-shadow:0 ${24 - 18 * press}px ${54 - 30 * press}px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.25),inset 0 -9px 0 rgba(0,0,0,.4)${on ? `,0 0 ${20 + 50 * press}px rgba(255,255,255,${.22 + .3 * press})` : ''};transform:translateY(${16 * press}px) scale(${1 - .05 * press});opacity:${on ? 1 : .42};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">${glyph(name, 104)}<div style="font-size:28px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:1px">${label}</div></div>`;
+const RAPID = { leave: ['car', '#f08a00'], focus: ['moon', '#5e5ce6'], charge: ['bolt', '#28b94c'], lock: ['lock', '#7f8cab'] };
+const ALBUM_IN = [P.music.words[3].t0 - .12, P.music.words[5].t0 + .06];       // the album flies into the notch on "…in the notch"
+function propHTML(t, cam) {
+  const sc = sceneAt(t);
+  const put = (inner, x, y, scale, rot, opacity, blur = 0) => `<div class="abs" style="left:${x}px;top:${y}px;width:0;height:0;opacity:${opacity};${blur > 1 ? `filter:blur(${blur}px);` : ''}"><div style="position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(${scale}) rotate(${rot}deg)">${inner}</div></div>`;
+  const pop = (t0, t1) => bouncy(seg(t, t0 + .04, t0 + .44)) * (1 - easeIn(seg(t, t1 - .14, t1)));
+  const bob = 8 * Math.sin(t * 2.4), sway = 3 * Math.sin(t * 1.7), pulse = 1 + .04 * env(kicks, t, .12);
+  if (sc.id === 'music' && t < ALBUM_IN[1]) {
+    const a = bouncy(seg(t, sc.t + .04, sc.t + .44)), f = easeIn(seg(t, ALBUM_IN[0], ALBUM_IN[1])), [tx, ty] = toFrame(cam, NX - px(114), NY + px(16));
+    const disc = `<div style="position:absolute;left:${28 + 96 * (1 - f)}px;top:20px;width:240px;height:240px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0 5px,#22222a 5px 8px);transform:rotate(${t * 220}deg);box-shadow:0 10px 30px rgba(0,0,0,.5)"><div style="position:absolute;left:82px;top:82px;width:76px;height:76px;border-radius:50%;background:conic-gradient(#ff7ab8,#ffb86b,#5b2bd6,#ff7ab8)"></div></div>`;
+    return put(`<div style="position:relative;width:280px;height:280px">${disc}<div style="position:relative;border-radius:62px;box-shadow:0 30px 90px rgba(255,79,139,.55)">${ART[0](280)}</div></div>`,
+      lerp(500, tx, f), lerp(PROP_Y + bob, ty, f), a * pulse * lerp(1, .2, f), sway * (1 - f), Math.min(1, a * 2));
+  }
+  if (sc.id === 'music' && t >= B(12.6)) {          // a trackpad: two fingers swipe left to skip the track
+    const a = pop(B(12.6), sc.t1), sw = seg(t, TRACK_FLIP - .5, TRACK_FLIP + .05), e = easeInOut(sw), vis = Math.sin(Math.PI * sw);
+    const fingers = [0, 1].map(i => { const x = lerp(240, 62, e), y = 62 + i * 58;
+      return `<div style="position:absolute;left:${x + 26}px;top:${y + 9}px;width:${130 * vis}px;height:34px;border-radius:17px;background:linear-gradient(90deg,rgba(255,255,255,.6),rgba(255,255,255,0))"></div>
+        <div style="position:absolute;left:${x}px;top:${y}px;width:52px;height:52px;box-sizing:border-box;border-radius:26px;background:rgba(255,255,255,${.3 + .6 * vis});border:3px solid rgba(255,255,255,${.6 + .4 * vis});box-shadow:0 0 ${26 * vis}px rgba(255,255,255,.85)"></div>`; }).join('');
+    return put(`<div style="position:relative;width:350px;height:226px;border-radius:36px;background:linear-gradient(#30323b,#16171c);border:2px solid rgba(255,255,255,.24);box-shadow:0 26px 70px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.14)">${fingers}</div>`, 540, 1000 + bob, a, sway * .4, Math.min(1, a * 2));
+  }
+  if (sc.id === 'hud') {
+    const a = pop(sc.t, sc.t1), vol = t < B(18), hold = seg(t, B(18) + .06, B(18) + .12) * (1 - seg(t, B(18) + .82, B(18) + .92));
+    let press = 0; for (const s of VOLUME_STEPS) press = Math.max(press, impulse(t, s, .05));
+    return put(`<div style="display:flex;gap:36px">${keycap('sun', 'F2', hold, !vol)}${keycap('speaker', 'F12', press, vol)}</div>`, 540, PROP_Y + bob, a, sway * .5, Math.min(1, a * 2));
+  }
+  if (sc.id === 'pods') {
+    const a = pop(sc.t, sc.t1), rings = [0, .2].map(d => { const p = seg(t, sc.t + .12 + d, sc.t + .95 + d); return p > 0 && p < 1 ? `<div style="position:absolute;left:-30px;top:-30px;width:340px;height:340px;box-sizing:border-box;border-radius:50%;border:7px solid rgba(170,255,225,${.85 * (1 - p)});transform:scale(${.8 + .9 * easeOut(p)})"></div>` : ''; }).join('');
+    return put(`<div style="position:relative">${rings}${tile(ICON.airpods.replace('width="40" height="34"', 'width="188" height="160" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))"'), '#1fb58a')}</div>`, 540, PROP_Y + bob, a * pulse, sway, Math.min(1, a * 2));
+  }
+  if (sc.id === 'cal' && t < B(26.4)) {
+    const a = pop(sc.t, B(26.4)), w8 = P.meetingA.words[2].t0, wig = Math.sin((t - w8) * 30) * 9 * impulse(t, w8, .4);
+    const badge = `<div style="position:absolute;right:-78px;top:-36px;height:80px;padding:0 26px;border-radius:40px;background:#FF9F0A;color:#1b1000;font-size:40px;font-weight:800;display:flex;align-items:center;white-space:nowrap;box-shadow:0 10px 30px rgba(255,159,10,.6);transform:rotate(${8 + wig}deg) scale(${bouncy(seg(t, w8 - .05, w8 + .4))})">in 8 min</div>`;
+    return put(`<div style="position:relative">${tile(glyph('cal'), '#3d7bf0')}${badge}</div>`, 540, PROP_Y + bob, a * pulse, sway, Math.min(1, a * 2));
+  }
+  if (RAPID[sc.id]) {
+    const [g, col] = RAPID[sc.id], out = sc.id === 'lock' ? easeIn(seg(t, sc.t1 - .14, sc.t1)) : 0, hit = impulse(t, sc.t + .1, .1);
+    return put(tile(glyph(g === 'lock' && t > sc.t + .16 ? 'unlock' : g, 184), col, 300), 540 + cam.whip, PROP_Y + bob, (1 - out) * (1 + .12 * hit) * pulse, sway + (g === 'lock' ? -12 * Math.sin(seg(t, sc.t + .16, sc.t + .6) * Math.PI) : 0), 1 - out, cam.blurX / 5);
+  }
+  return '';
+}
+
+// ---------- title: "Meet Eeeiland — The Dynamic Island for your Mac" ----------
+function titleHTML(t) {
+  const m = P.meet, g = P.tag, tIn = m.words[0].t0, tOut = B(8) - .18, out = seg(t, tOut, tOut + .16);
+  if (t < tIn - .05 || out >= 1) return '';
+  const meet = bouncy(seg(t, tIn, tIn + .3)), name = seg(t, m.words[1].t0 - .03, m.words[1].t0 + .4), slam = bouncy(name);
+  const y = lerp(1150, 1345, easeInOut(seg(t, B(4) - .1, B(4) + .5)));
+  const letters = 'Eeeiland'.split('').map((ch, i) => { const p = bouncy(seg(t, m.words[1].t0 + i * .028 - .03, m.words[1].t0 + i * .028 + .34)); return `<span style="display:inline-block;transform:translateY(${(1 - Math.min(1.2, p)) * 90}px) scale(${.4 + .6 * p});opacity:${p > 0 ? 1 : 0}">${ch}</span>`; }).join('');
+  const sub = g.cards[0].lines[0].map(w => { const on = t >= w.t0 - .03, now = t >= w.t0 - .03 && t < w.t1 + .03, a = easeOut(seg(t, w.t0 - .03, w.t0 + .15)); return `<span style="display:inline-block;opacity:${on ? 1 : 0};transform:translateY(${(1 - a) * 14}px);color:${now ? GOLD : '#fff'}">${w.text}</span>`; }).join(' ');
+  return `<div class="abs display" style="left:0;width:1080px;top:${y - 210}px;text-align:center;opacity:${1 - out};transform:scale(${1 + .25 * easeIn(out)});filter:blur(${12 * out}px)">
+    <div style="font-size:58px;letter-spacing:6px;text-transform:uppercase;color:rgba(255,255,255,.8);opacity:${Math.min(1, meet)};transform:translateY(${(1 - meet) * 20}px)">Meet</div>
+    <div style="font-size:186px;letter-spacing:-5px;line-height:1.05;-webkit-text-stroke:16px ${INK};paint-order:stroke fill;text-shadow:0 0 ${40 + 60 * impulse(t, m.words[1].t0 + .1, .3)}px rgba(178,140,255,.8);transform:scale(${1 + .06 * impulse(t, m.words[1].t0 + .12, .12)})">${letters}</div>
+    <div style="font-family:system-ui;font-weight:700;font-size:50px;letter-spacing:-.5px;margin-top:14px;-webkit-text-stroke:9px ${INK};paint-order:stroke fill">${sub}</div></div>`;
+}
+
+// ---------- the reveal sticker: the crowd shouts "EEEI!" and the face reacts ----------
+function comicWord(t, t0, size, y, rot, tOut) {
+  const out = seg(t, tOut, tOut + .16); if (t < t0 || out >= 1) return '';
+  const chars = 'EEEI!'.split('').map((ch, i) => { const p = bouncy(seg(t, t0 + i * .035, t0 + i * .035 + .32)), j = impulse(t, t0, .35); return `<span style="display:inline-block;transform:translate(${j * 7 * noise1(t * 34 + i, i)}px,${(1 - Math.min(1.15, p)) * 70 + j * 7 * noise1(t * 31 + i, i + 9)}px) scale(${.3 + .7 * p}) rotate(${(i - 2) * 3}deg);opacity:${p > 0 ? 1 : 0}">${ch}</span>`; }).join('');
+  return `<div class="abs display" style="left:0;width:1080px;top:${y - size * .6}px;text-align:center;font-size:${size}px;letter-spacing:${size * .02}px;color:${GOLD};-webkit-text-stroke:${size * .1}px ${INK};paint-order:stroke fill;
+    text-shadow:0 ${size * .05}px 0 ${INK},0 0 ${size * .4}px ${rgba(GOLD, .55)};transform:rotate(${rot}deg) scale(${1 + .5 * easeIn(out)});opacity:${1 - out}">${chars}</div>`;
+}
+function stickerHTML(t) {
+  const t0 = T0 + .04, tOut = B(2) - .12; if (t < t0 || t > tOut + .3) return '';
+  const p = bouncy(seg(t, t0 + .05, t0 + .5)), out = easeIn(seg(t, tOut, tOut + .26)), j = impulse(t, t0, .3), size = 500 * (.3 + .7 * p) * (1 - .7 * out);
+  const x = 540 + j * 10 * noise1(t * 30, 5), y = lerp(1230, AY, out) + j * 10 * noise1(t * 33, 6);
+  return comicWord(t, t0, 270, 830, -5, tOut) +
+    `<div class="abs" style="left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;transform:rotate(${7 - 30 * out}deg);opacity:${p > 0 ? 1 - seg(out, .6, 1) : 0}">${face(1 + .12 * j, { id: 's', halo: j })}</div>`;
+}
+
+// ---------- the brand scene and the end card ----------
+const END = {
+  icon: { x: 540, y: 452, size: 410 }, name: 772, tag: 886, chips: 998, button: 1196, url: 1334, send: 1448, req: 1562,
+};
+function iconState(t) {
+  const tb = B(44), ts = B(48), te = B(53);
+  const inn = bouncy(seg(t, tb + .02, tb + .5)), move = easeInOut(seg(t, te - .1, te + .5));
+  const j = impulse(t, ts, .28), fin = impulse(t, B(68), .2);
+  let e = .1 + .14 * seg(t, P.ghana.words[4].t0, P.ghana.words[4].t0 + .2);         // eyes widen a touch at "shocks"
+  if (t >= ts) e = lerp(e, 1, bouncy(seg(t, ts, ts + .42)));
+  const blinkAt = [tb + .9, tb + 1.02, B(57.2), B(64.4)].reduce((m, b) => Math.max(m, 1 - Math.abs(t - b) / .07), 0);
+  const look = t < ts ? [.25 * Math.sin((t - tb) * 2.2), lerp(.1, .8, seg(t, tb + .5, tb + .9))] : [0, 0];
+  let size = lerp(620, END.icon.size, move) * (.4 + .6 * inn) * (1 + .2 * j + .07 * fin);
+  let x = 540 + 14 * j * noise1(t * 36, 7), y = lerp(700, END.icon.y, move) + 14 * j * noise1(t * 39, 8) + (t < ts ? 8 * Math.sin((t - tb) * 3) : 0) - 26 * Math.sin(Math.PI * seg(t, B(68), B(68) + .3));
+  // the loop: dive into the icon's notch until it becomes the MacBook's
+  const dive = easeInOut(seg(t, B(70), B(71.6)));
+  if (dive > 0) {
+    const target = px(NOTCH_W) * HOOK(0).k, s1 = target * 1024 / 236;    // icon size at which its notch is as wide as the laptop's
+    size = size * Math.pow(s1 / size, dive);
+    const nx = x, ny = y + (100 - 512) / 1024 * END.icon.size;           // where the notch's top centre is now
+    y = lerp(ny, HOOK(0).ay, dive) - (100 - 512) / 1024 * size; x = lerp(nx, 540, dive);
+  }
+  return { x, y, size, e, blink: clamp(blinkAt), look, opacity: Math.min(1, inn * 3), j, dive };
+}
+const flagSVG = `<svg width="84" height="56" viewBox="0 0 84 56" style="border-radius:10px;display:block"><rect width="84" height="19" fill="#CE1126"/><rect y="18.6" width="84" height="19" fill="#FCD116"/><rect y="37.2" width="84" height="18.8" fill="#006B3F"/><path d="M42 20.2l2 6.1h6.4l-5.2 3.8 2 6.1-5.2-3.8-5.2 3.8 2-6.1-5.2-3.8h6.4z" fill="#000"/></svg>`;
+function brandHTML(t) {
+  const tb = B(44), ts = B(48), te = B(53), I = iconState(t);
+  let h = '';
+  // "In Ghana": the flag pops in beside the face
+  const fl = bouncy(seg(t, P.ghana.words[1].t0, P.ghana.words[1].t0 + .4)), flOut = seg(t, ts - .08, ts + .1);
+  if (fl > 0 && flOut < 1) h += `<div class="abs" style="left:${790}px;top:${310}px;transform:scale(${fl * 1.5 * (1 + .6 * flOut)}) rotate(${10 + 20 * flOut}deg);opacity:${1 - flOut};filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))">${flagSVG}</div>`;
+  h += `<div class="abs" style="left:${I.x - I.size / 2}px;top:${I.y - I.size / 2}px;width:${I.size}px;height:${I.size}px;opacity:${I.opacity};transform:rotate(${4 * I.j * noise1(t * 28, 9)}deg)">${face(I.e + .1 * I.j, { look: I.look, blink: I.blink, id: 'b', halo: I.j })}</div>`;
+  // "your notch": a gold ring marks the notch on the icon
+  const nt = P.face.words[4].t0, ring = seg(t, nt - .05, nt + .3), ringOut = seg(t, te - .25, te - .05);
+  if (ring > 0 && ringOut < 1) { const w = I.size * .3, hh = I.size * .12, pulse = 1 + .08 * Math.sin((t - nt) * 14); h += `<div class="abs" style="left:${I.x - w / 2}px;top:${I.y - I.size * .417 - hh * .3}px;width:${w}px;height:${hh}px;border-radius:${hh}px;border:7px solid ${GOLD};box-shadow:0 0 30px ${rgba(GOLD, .8)};transform:scale(${(2 - bouncy(ring)) * pulse});opacity:${Math.min(1, ring * 3) * (1 - ringOut)}"></div>`; }
+  h += comicWord(t, ts, 270, 1280, -4, B(50) - .32);
+  // ----- end card -----
+  if (t >= te - .1) {
+    const out = seg(t, B(70) - .05, B(70) + .3), o = 1 - out, fin = impulse(t, B(68), .2);
+    const pop = (t0, d = .4) => bouncy(seg(t, t0, t0 + d)), show = (t0, d = .3) => easeOut(seg(t, t0, t0 + d));
+    const fr = P.free, name = pop(fr.words[0].t0 - .04);
+    const letters = 'Eeeiland'.split('').map((ch, i) => { const p = bouncy(seg(t, fr.words[0].t0 + i * .024 - .04, fr.words[0].t0 + i * .024 + .32)); return `<span style="display:inline-block;transform:translateY(${(1 - Math.min(1.15, p)) * 60}px) scale(${.4 + .6 * p});opacity:${p > 0 ? 1 : 0}">${ch}</span>`; }).join('');
+    h += `<div class="abs display" style="left:0;width:1080px;top:${END.name - 112}px;text-align:center;font-size:176px;letter-spacing:-5px;line-height:1.28;opacity:${o};text-shadow:0 0 ${36 + 50 * fin}px rgba(178,140,255,.75);transform:scale(${1 + .04 * fin})">${letters}</div>`;
+    h += `<div class="abs" style="left:0;width:1080px;top:${END.tag - 30}px;text-align:center;font-size:46px;font-weight:600;color:rgba(255,255,255,.72);opacity:${show(fr.words[0].t0 + .25) * o}">The Dynamic Island for your Mac</div>`;
+    const chipT = [fr.words[2].t0, P.open.t0, P.account.t0], labels = ['Free', 'Open source', 'No account'];
+    h += `<div class="abs" style="left:0;width:1080px;top:${END.chips - 42}px;display:flex;justify-content:center;opacity:${o}">${labels.map((l, i) => { const p = pop(chipT[i] - .03, .45), hot = impulse(t, chipT[i], .5);
+      return `<span class="chipx" style="transform:scale(${p}) rotate(${(1 - Math.min(1, p)) * -8}deg);opacity:${p > 0 ? 1 : 0};background:${mix('#2a2c5c', '#FFD84D', hot * .9)};color:${hot > .35 ? INK : '#fff'};box-shadow:0 0 ${40 * hot}px ${rgba(GOLD, .7 * hot)}">${l}</span>`; }).join('')}</div>`;
+    // the button: pulses with the kick until it is clicked
+    const bt = B(59), bp = pop(bt, .5), press = impulse(t, DOWNLOAD, .1), done = t >= DOWNLOAD + .1, beatPulse = .035 * env(kicks, t, .14) * (t > bt + .4 ? 1 : 0);
+    h += `<div class="abs" style="left:0;width:1080px;top:${END.button - 70}px;display:flex;justify-content:center;opacity:${o}"><div style="display:inline-flex;align-items:center;gap:22px;height:140px;padding:0 66px;border-radius:70px;font-size:60px;font-weight:800;color:${INK};
+      background:linear-gradient(90deg,#7fe0ff,#b28cff 50%,#ff7ab8);box-shadow:0 18px 60px rgba(178,140,255,${.45 + .4 * env(kicks, t, .2)}),0 0 0 ${10 * impulse(t, DOWNLOAD, .3)}px rgba(255,255,255,.5);transform:scale(${bp * (1 + beatPulse - .1 * press + (done ? .06 * impulse(t, DOWNLOAD + .1, .15) : 0))});opacity:${bp > 0 ? 1 : 0}">
+      Download now <svg width="46" height="50" viewBox="0 0 20 22" style="transform:translateY(${4 * Math.sin(t * 9)}px)"><path d="M10 2v13M4 10l6 6 6-6M3 20h14" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`;
+    const bio = P.bio.words, bioOn = t >= bio[0].t0 - .03 && t < bio[2].t1 + .25, urlP = show(bio[0].t0 - .15);
+    h += `<div class="abs" style="left:0;width:1080px;top:${END.url - 32}px;display:flex;justify-content:center;align-items:center;gap:18px;opacity:${urlP * o};transform:translateY(${(1 - urlP) * 20}px)">
+      <span style="font-size:40px;font-weight:700">github.com/RbkGh/eeeiland</span>
+      <span style="font-size:27px;font-weight:800;letter-spacing:1.5px;padding:9px 16px;border-radius:12px;white-space:nowrap;background:${bioOn ? GOLD : 'rgba(255,255,255,.14)'};color:${bioOn ? INK : '#fff'};transform:scale(${1 + .16 * impulse(t, bio[0].t0, .2)})">LINK IN BIO</span></div>`;
+    const sd = P.send.cards[0].lines[0], word = w => { const a = easeOut(seg(t, w.t0 - .03, w.t0 + .15)), now = t >= w.t0 - .03 && t < w.t1 + .03;
+      return `<span style="display:inline-block;opacity:${a};transform:translateY(${(1 - a) * 16}px) scale(${now ? 1.06 : 1});color:${now ? GOLD : '#fff'}">${w.text}</span>`; };
+    h += `<div class="abs" style="left:0;width:1080px;top:${END.send - 66}px;text-align:center;font-size:56px;line-height:66px;font-weight:800;opacity:${o}"><div>${sd.slice(0, 5).map(word).join(' ')}</div><div>${sd.slice(5).map(word).join(' ')}</div></div>`;
+    h += `<div class="abs" style="left:0;width:1080px;top:${END.req - 20}px;text-align:center;font-size:30px;font-weight:600;color:rgba(255,255,255,.5);opacity:${show(P.send.t1 + .1) * o}">macOS 15+ · Apple silicon · every MacBook with a notch</div>`;
+  }
+  return h;
+}
+
+// ---------- particles, rings, ripples, speed lines: one canvas, all seeded ----------
+const fx = $('fx').getContext('2d');
+const sprite = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.7)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c; })();
+const tinted = {};
+function dot(color) { if (!tinted[color]) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(sprite, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, 64, 64); tinted[color] = c; } return tinted[color]; }
+const PARTY = ['#7fe0ff', '#b28cff', '#ff7ab8', '#ffffff', GOLD];
+// [time, x, y, count, kind]  kind: burst (down and out from the island), radial, confetti, sparks
+const at = (t, x, y) => toFrame(camera(t), x, y);               // where a point of the MacBook is in the frame at time t
+const [albumX, albumY] = at(ALBUM_IN[1], NX - px(114), NY + px(16)), [podsX, podsY] = at(P.pods.words[3].t0, NX + px(150), NY + px(16)), [joinX, joinY] = at(JOIN + .1, NX + 327, NY + 154);
+const BURSTS = [
+  { t: T0, x: 540, y: AY + 30, n: 120, kind: 'burst', seed: 1 },
+  { t: ALBUM_IN[1], x: albumX, y: albumY, n: 18, kind: 'sparks', seed: 8, colors: ['#ff7ab8', '#ffb86b', '#ffffff'] },
+  { t: B(12), x: 640, y: AY + 40, n: 16, kind: 'sparks', seed: 2 },
+  { t: P.pods.words[3].t0, x: podsX, y: podsY, n: 22, kind: 'sparks', seed: 3, colors: ['#30D158', '#a3f55c', '#ffffff'] },
+  { t: JOIN + .1, x: joinX, y: joinY, n: 46, kind: 'radial', seed: 4, colors: ['#30D158', '#ffffff', '#7fe0ff'] },
+  { t: B(48), x: 540, y: 700, n: 150, kind: 'radial', seed: 5, power: 1.5 },
+  { t: DOWNLOAD + .08, x: 540, y: END.button, n: 90, kind: 'confetti', seed: 6 },
+  { t: B(68), x: 540, y: END.icon.y, n: 70, kind: 'radial', seed: 7 },
+];
+const RINGS = [[T0, 540, AY + 30, 1100, .7, 3], [B(48), 540, 700, 1200, .7, 3], [B(68), 540, END.icon.y, 800, .6, 2], [DOWNLOAD + .08, 540, END.button, 560, .5, 2], [JOIN + .1, joinX, joinY, 300, .45, 1]];
+const LINES = [[T0, 540, AY + 30], [B(48), 540, 700]];
+function drawFX(t, cam, clicks) {
+  fx.clearRect(0, 0, 1080, 1920);
+  fx.globalCompositeOperation = 'lighter';
+  // speed lines
+  for (const [t0, x, y] of LINES) {
+    const a = t - t0; if (a < 0 || a > .45) continue;
+    for (let i = 0; i < 46; i++) {
+      const ang = hash(i * 7.3 + t0) * Math.PI * 2, d0 = 180 + hash(i * 3.1 + t0) * 260, p = easeOut(a / .45), r1 = d0 + 900 * p, r2 = r1 + 120 + 380 * hash(i * 5.7) * (1 - p);
+      fx.strokeStyle = `rgba(255,255,255,${.5 * (1 - p)})`; fx.lineWidth = 2 + 5 * hash(i * 1.9);
+      fx.beginPath(); fx.moveTo(x + Math.cos(ang) * r1, y + Math.sin(ang) * r1); fx.lineTo(x + Math.cos(ang) * r2, y + Math.sin(ang) * r2); fx.stroke();
+    }
+  }
+  // shockwave rings
+  for (const [t0, x, y, R, life, count] of RINGS) for (let i = 0; i < count; i++) {
+    const a = t - t0 - i * .07; if (a < 0 || a > life) continue;
+    const p = easeOut(a / life); fx.strokeStyle = `rgba(255,255,255,${.75 * (1 - p)})`; fx.lineWidth = 16 * (1 - p) + 1.5;
+    fx.beginPath(); fx.arc(x, y, R * p, 0, Math.PI * 2); fx.stroke();
+  }
+  // particles
+  for (const b of BURSTS) {
+    const a = t - b.t; if (a < 0 || a > 2.2) continue;
+    const cols = b.colors || PARTY, pw = b.power || 1;
+    for (let i = 0; i < b.n; i++) {
+      const h1 = hash(i * 1.37 + b.seed * 11), h2 = hash(i * 2.11 + b.seed * 17), h3 = hash(i * 3.73 + b.seed * 23), h4 = hash(i * 5.1 + b.seed * 29);
+      const life = (b.kind === 'sparks' ? .45 : b.kind === 'confetti' ? 1.6 : 1.1) * (.55 + .45 * h3); if (a > life) continue;
+      let ang, sp, g = 900, drag = 2.6;
+      if (b.kind === 'burst') { ang = Math.PI * (.08 + .84 * h1); sp = (500 + 1500 * h2) * pw; }
+      else if (b.kind === 'confetti') { ang = -Math.PI * (.12 + .76 * h1); sp = 700 + 1300 * h2; g = 1900; drag = 2; }
+      else if (b.kind === 'sparks') { ang = Math.PI * 2 * h1; sp = 150 + 420 * h2; g = 200; drag = 4; }
+      else { ang = Math.PI * 2 * h1; sp = (500 + 1500 * h2) * pw; g = 500; }
+      const f = (1 - Math.exp(-drag * a)) / drag, x = b.x + Math.cos(ang) * sp * f, y = b.y + Math.sin(ang) * sp * f + .5 * g * a * a;
+      const fade = 1 - a / life, tw = .6 + .4 * Math.sin(a * 30 + i), col = cols[Math.floor(h4 * cols.length)];
+      if (b.kind === 'confetti') {
+        fx.globalCompositeOperation = 'source-over'; fx.save(); fx.translate(x, y); fx.rotate(a * (4 + 10 * h3) + i); fx.globalAlpha = Math.min(1, fade * 2.5);
+        fx.fillStyle = col; const w = 14 + 16 * h2; fx.fillRect(-w / 2, -5 * Math.abs(Math.cos(a * 9 + i)) - 2, w, 10 * Math.abs(Math.cos(a * 9 + i)) + 4); fx.restore(); fx.globalCompositeOperation = 'lighter';
+      } else { const s = (b.kind === 'sparks' ? 22 : 30 + 46 * h3) * (.4 + .6 * fade); fx.globalAlpha = fade * tw; fx.drawImage(dot(col), x - s / 2, y - s / 2, s, s); }
+    }
+  }
+  fx.globalAlpha = 1; fx.globalCompositeOperation = 'source-over';
+  // click ripples
+  for (const c of clicks) {
+    const a = t - c.t; if (a < 0 || a > .5) continue;
+    const p = easeOut(a / .5), dead = c.kind === 'dead';
+    fx.strokeStyle = dead ? `rgba(150,156,180,${.7 * (1 - p)})` : `rgba(255,255,255,${.95 * (1 - p)})`; fx.lineWidth = (dead ? 5 : 8) * (1 - p) + 1;
+    fx.beginPath(); fx.arc(c.x, c.y, (dead ? 46 : 96) * p + 6, 0, Math.PI * 2); fx.stroke();
+    if (!dead) { fx.strokeStyle = `rgba(127,224,255,${.6 * (1 - p)})`; fx.beginPath(); fx.arc(c.x, c.y, 150 * p + 6, 0, Math.PI * 2); fx.stroke(); fx.fillStyle = `rgba(255,255,255,${.5 * (1 - seg(a, 0, .15))})`; fx.beginPath(); fx.arc(c.x, c.y, 26, 0, Math.PI * 2); fx.fill(); }
+  }
+  // floating dust in the brand scenes
+  if (t >= B(44)) { fx.globalCompositeOperation = 'lighter'; const o = seg(t, B(44), B(44) + .5) * (1 - seg(t, B(70), B(71)));
+    for (let i = 0; i < 34; i++) { const x = hash(i * 9.1) * 1080 + 40 * Math.sin(t * .5 + i), y = ((hash(i * 4.7) * 1920 - t * (18 + 40 * hash(i))) % 1920 + 1920) % 1920, s = 10 + 30 * hash(i * 2.3);
+      fx.globalAlpha = o * (.12 + .22 * hash(i * 6.1)) * (.6 + .4 * Math.sin(t * 2 + i)); fx.drawImage(dot(PARTY[i % 3]), x - s / 2, y - s / 2, s, s); }
+    fx.globalAlpha = 1; fx.globalCompositeOperation = 'source-over'; }
+}
+
+$('dock').innerHTML = ['#5ac8fa,#2a6bff', '#ff9f0a,#ff5e3a', '#30d158,#0a8f4a', '#f5f5f7,#b9bcc6', '#bf5af2,#6a3cff', '#ff7ab8,#ff3b6b', '#ffd43b,#ff9f0a', '#64d2ff,#3d7bf0', '#8e8e93,#48484a']
+  .map(c => `<i style="background:linear-gradient(160deg,${c})"></i>`).join('');
+// cobwebs where the notch meets the bezel: it has been doing nothing for a while
+(function () {
+  const web = (side, scale) => {
+    const th = [0, 24, 47, 69, 90].map(a => a * Math.PI / 180), len = [104, 90, 78, 62, 50], pt = (i, f) => [-Math.cos(th[i]) * len[i] * f, Math.sin(th[i]) * len[i] * f];
+    let d = th.map((_, i) => `M0,0 L${pt(i, 1).join(',')}`).join(' ');
+    for (const f of [.28, .52, .77, 1]) for (let i = 0; i < th.length - 1; i++) { const a = pt(i, f), b = pt(i + 1, f); d += ` M${a.join(',')} Q${(a[0] + b[0]) / 2 * .85},${(a[1] + b[1]) / 2 * .85} ${b.join(',')}`; }
+    return `<path d="${d}" transform="translate(${side * (px(NOTCH_W) / 2 - 9.5)} 1) scale(${-side * scale} ${scale})"/>`;
+  };
+  $('web').innerHTML = `<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.3" stroke-linecap="round">${web(-1, 1)}${web(1, .7)}</g>`;
+})();
+
+// ---------- one frame ----------
 function renderAt(t) {
-  // camera
-  const cam = camera(t);
-  $('stage').style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+  t = clamp(t, 0, DURATION);
+  const cam = camera(t), sc = sceneAt(t), isl = islandAt(t), { s, content: cid, local } = isl;
+  const alive = t >= T0, brandOn = seg(t, B(44) - .04, B(44) + .12), diveBack = seg(t, B(71), B(71.9));
+  const dead = t < T0 || t >= B(69.5);
+
+  // stage (the MacBook)
+  const stage = $('stage');
+  stage.style.transform = `translate(${cam.ax}px, ${cam.ay}px) rotate(${cam.rot}deg) scale(${cam.k}) translate(${-NX}px, ${-NY}px)`;
+  const bl = cam.blurX > .5 ? `${(cam.blurX / cam.k).toFixed(1)} 0` : cam.blur > .5 ? `${(cam.blur / cam.k).toFixed(1)} ${(cam.blur / cam.k).toFixed(1)}` : null;
+  if (bl) { $('mblur-g').setAttribute('stdDeviation', bl); stage.style.filter = 'url(#mblur)'; } else stage.style.filter = 'none';
+  stage.style.visibility = brandOn >= 1 && diveBack <= 0 ? 'hidden' : 'visible';
+
+  // wallpaper: three drifting glows; dim and grey before the drop, then it breathes with the kick
+  const pal = paletteAt(dead ? 0 : t).map(toHex), kick = alive && !dead ? env(kicks, t, .18) : 0, light = cid === 'brightness' ? .25 * easeInOut(seg(local, .1, .8)) : 0;
+  const td = t > B(44) + .2 ? t - DURATION : t;                     // re-timed while the laptop is off screen, so the last frame drifts straight into the first
+  const dr = (i, a) => a * Math.sin(td * (.21 + i * .07) + i * 2.1);
+  $('wall').style.background = `radial-gradient(${900 + 70 * kick}px ${700 + 50 * kick}px at ${22 + dr(0, 5)}% ${70 + dr(1, 6)}%, ${rgba(pal[0], .62)}, transparent 60%),
+    radial-gradient(1000px 800px at ${78 + dr(2, 5)}% ${62 + dr(3, 7)}%, ${rgba(pal[1], .62)}, transparent 62%),
+    radial-gradient(${800 + 60 * kick}px 600px at ${52 + dr(4, 8)}% ${24 + dr(5, 5)}%, ${rgba(pal[2], .5 + .12 * kick)}, transparent 60%),
+    linear-gradient(160deg, ${pal[3]}, ${pal[4]} 62%)`;
+  const hush = t < T0 ? lerp(.8, .4, easeIn(seg(t, P.hook3.t0, T0))) : dead ? .8 : 1;         // the screen dims as "Until now." holds
+  const bloom = alive && !dead ? 1 + .9 * impulse(t, T0, .22) : 1;
+  $('screen').style.filter = `brightness(${(hush * bloom * (1 + light)).toFixed(3)}) saturate(${dead ? .3 : 1.12})`;
+  $('menubar').style.opacity = dead ? .55 : 1;
+  $('web').style.display = dead ? 'block' : 'none';
 
   // island
-  const { s, content: cid, t0, local } = islandAt(t);
-  const W = px(s.w), H = px(s.h);
+  const jx = t < T0 && t > T0 - .55 ? 2.2 * seg(t, T0 - .55, T0) * noise1(t * 60, 11) : 0;       // it trembles just before it wakes
+  const W = px(s.w), H = px(s.h), wrap = $('island-wrap');
+  wrap.style.transform = `translate(${cam.nudge + jx}px, 0)`;
   const svg = $('island-svg');
-  svg.setAttribute('width', W + 4); svg.setAttribute('height', H + 4);
-  svg.setAttribute('viewBox', `${-W / 2 - 2} 0 ${W + 4} ${H + 4}`);
+  svg.setAttribute('width', W + 4); svg.setAttribute('height', H + 4); svg.setAttribute('viewBox', `${-W / 2 - 2} 0 ${W + 4} ${H + 4}`);
   svg.style.left = `${-W / 2 - 2}px`; svg.style.top = '0px';
-  $('island-path').setAttribute('d', islandPath(W, H, px(s.b), px(s.e)));
-  const ear = px(Math.min(s.e, s.w / 4, s.h / 2));
-  const box = $('island-content');
-  box.style.left = `${-W / 2 + ear}px`; box.style.top = '0px';
-  box.style.width = `${W - 2 * ear}px`; box.style.height = `${H}px`;
+  const d = islandPath(W, H, px(s.b), px(s.e));
+  $('island-path').setAttribute('d', d);
+  const ear = px(Math.min(s.e, s.w / 4, s.h / 2)), box = $('island-content');
+  box.style.left = `${-W / 2 + ear}px`; box.style.top = '0px'; box.style.width = `${W - 2 * ear}px`; box.style.height = `${H}px`;
   box.style.borderRadius = `0 0 ${px(s.b)}px ${px(s.b)}px`;
-  box.innerHTML = cid ? content(cid, local, t, s) : '';
-  const fade = seg(local, .14, .42);
-  box.style.opacity = fade; box.style.filter = `blur(${(1 - fade) * 8}px)`;
+  box.innerHTML = cid ? content(cid, local, t) : '';
+  const fade = seg(local, .1, .36);
+  box.style.opacity = fade; box.style.filter = fade < 1 ? `blur(${(1 - fade) * 8}px)` : 'none';
   box.style.transform = `scale(${.94 + .06 * fade})`; box.style.transformOrigin = '50% 0';
+  // glow under the island in the scene's colour, and a rim of light that builds before the drop and flares on it
+  const glow = $('island-glow'), tint = pal[0], ga = alive && !dead ? .5 + .3 * kick + .5 * impulse(t, isl.t0, .25) : 0;
+  glow.style.left = `${-W / 2 - 140}px`; glow.style.top = `${-60}px`; glow.style.width = `${W + 280}px`; glow.style.height = `${H + 200}px`;
+  glow.style.background = `radial-gradient(closest-side, ${rgba(tint, clamp(ga * .75))}, transparent)`;
+  const rim = $('rim'), rp = $('rim-path'), pre = t < T0 ? easeIn(seg(t, P.hook3.t0 - .1, T0)) : 0, flare = alive && !dead ? impulse(t, T0, .3) + .5 * impulse(t, isl.t0, .2) * (isl.t0 > T0 ? 1 : 0) : 0, ra = Math.max(pre, flare);
+  rim.setAttribute('width', W + 80); rim.setAttribute('height', H + 80); rim.setAttribute('viewBox', `${-W / 2 - 40} -40 ${W + 80} ${H + 80}`); rim.style.left = `${-W / 2 - 40}px`; rim.style.top = '-40px';
+  rp.setAttribute('d', d); rp.setAttribute('stroke', pre > 0 ? '#ffffff' : tint); rp.setAttribute('stroke-width', 3 + 5 * ra);
+  rim.style.opacity = clamp(ra); rim.style.filter = `drop-shadow(0 0 ${10 + 26 * ra}px ${pre > 0 ? 'rgba(160,200,255,.95)' : tint})`;
 
-  // "until now" glow pulse around the island
-  const g = $('glowring');
-  const gp = seg(t, 2.95, 4.2);
-  g.style.left = `${-W / 2 - 30}px`; g.style.top = `-20px`; g.style.width = `${W + 60}px`; g.style.height = `${H + 50}px`;
-  g.style.boxShadow = `0 0 ${60 + 80 * gp}px ${10 + 30 * gp}px rgba(178,140,255,${gp > 0 && gp < 1 ? .55 * Math.sin(gp * Math.PI) : 0})`;
+  // feature chip above the MacBook
+  const chipScene = sc.chip ? sc : null, chip = $('chip');
+  if (chipScene && t < B(44) - .1) {
+    const a = bouncy(seg(t, chipScene.t + .02, chipScene.t + .36)), o = seg(t, chipScene.t1 - .12, chipScene.t1), col = toHex(PAL[chipScene.palette][0]);
+    chip.innerHTML = `<div class="pill" style="transform:translateY(${(1 - Math.min(1, a)) * -70 - 40 * o}px) scale(${.7 + .3 * a});opacity:${Math.min(1, a * 2) * (1 - o)}"><div class="dot" style="background:${col}"><svg width="26" height="26" viewBox="0 0 24 24">${GLYPH[chipScene.icon]}</svg></div>${chipScene.chip}</div>`;
+  } else chip.innerHTML = '';
 
-  // cursor
-  const c = cursorAt(t), cur = $('cursor');
-  if (c) { cur.style.left = `${c.x}px`; cur.style.top = `${c.y}px`; cur.style.opacity = c.o; } else cur.style.opacity = 0;
+  $('props').innerHTML = t >= B(8) && t < B(44) ? propHTML(t, cam) : '';
 
-  // captions
-  const caps = CAPS.filter(([a, b]) => t >= a && t < b + .25);
-  $('captions').innerHTML = caps.map(([a, b, html]) => {
-    const inp = easeOut(seg(t, a, a + .3)), outp = seg(t, b - .05, b + .2);
-    const o = inp * (1 - outp);
-    return `<div class="cap" style="opacity:${o};transform:translateY(${(1 - inp) * 50 - outp * 30}px) scale(${.92 + .08 * inp})">${html}</div>`;
-  }).join('');
-  $('captions').style.top = t >= 38.2 ? `${lerp(1080, 1300, easeInOut(seg(t, 38.2, 39.6)))}px` : '1080px';
+  // brand scene / end card
+  const brand = $('brand');
+  if (brandOn > 0) {
+    const I = iconState(t);
+    brand.style.visibility = 'visible'; brand.style.opacity = brandOn * (1 - diveBack);
+    $('brand-fg').innerHTML = brandHTML(t);
+    $('brand-bg').style.transform = `scale(${1 + .25 * (1 - easeOut(brandOn))})`;
+    const rays = $('rays'), j = impulse(t, B(48), .5), ro = clamp(.05 + .5 * j + .1 * impulse(t, B(68), .4)) * (1 - seg(t, B(70), B(70.6)));
+    rays.style.top = `${I.y - 1000}px`;
+    rays.style.background = `repeating-conic-gradient(from ${t * 14}deg, rgba(255,255,255,${ro}) 0deg 5deg, transparent 5deg 12deg)`;
+    rays.style.webkitMaskImage = rays.style.maskImage = 'radial-gradient(closest-side, transparent 22%, #000 46%, transparent 100%)';
+  } else { brand.style.visibility = 'hidden'; $('brand-fg').innerHTML = ''; }
 
-  // end card
-  const e = seg(t, 43.6, 44.3), end = $('endcard');
-  end.style.opacity = e;
-  if (e > 0) {
-    const pop = spring(seg(t, 43.9, 44.7));
-    const show = (a) => easeOut(seg(t, a, a + .4));
-    end.innerHTML = `
-      <img src="../icon/icon-1024.png" style="transform:scale(${.5 + .5 * pop}) rotate(${(1 - pop) * -12}deg)">
-      <div style="font-size:120px;font-weight:900;letter-spacing:-3px;margin-top:10px;opacity:${show(44.3)}">Eeeiland</div>
-      <div class="sub" style="font-size:46px;margin-top:6px;opacity:${show(44.6)}">The Dynamic Island for your Mac</div>
-      <div style="margin-top:44px;opacity:${show(45.0)}"><span class="chip">Free</span><span class="chip">Open source</span><span class="chip">No account</span></div>
-      <div style="margin-top:70px;opacity:${show(45.5)};transform:scale(${.9 + .1 * show(45.5) + .03 * Math.sin(t * 6) * show(46)})"><span class="pill">Download now ↓</span></div>
-      <div style="font-size:40px;font-weight:700;margin-top:34px;opacity:${show(46)}">link in bio · github.com/RbkGh/eeeiland</div>
-      <div class="sub" style="font-size:42px;margin-top:70px;opacity:${show(47.2)}">📲 Send this to a friend with a notch</div>
-      <div class="sub" style="font-size:26px;margin-top:40px;opacity:${show(47.6) * .7}">macOS 15+ · Apple silicon</div>`;
-  } else end.innerHTML = '';
+  // captions and titles
+  let caps = '';
+  const capsOn = cards.filter(c => (c.style === 'cap' || c.style === 'hero') && t >= c.t0 - .05 && t < c.t1);
+  if (capsOn.length && capsOn[0].style !== 'hero') {   // a soft shade keeps the words readable over a bright wallpaper
+    const y0 = 1060;
+    caps += `<div class="shade" style="top:${y0}px;height:${1920 - y0}px;background:linear-gradient(rgba(5,5,16,0), rgba(5,5,16,${t < B(44) ? .55 : .25}) 34%, rgba(5,5,16,${t < B(44) ? .7 : .3}))"></div>`;
+  }
+  caps += arrowSVG(t) + zzzHTML(t, cam) + stickerHTML(t) + titleHTML(t);
+  for (const c of capsOn) caps += cardHTML(c, t);
+  $('captions').innerHTML = caps;
 
-  // flash on "Until now"
-  $('flash').style.opacity = t > 2.95 && t < 3.25 ? .35 * (1 - seg(t, 2.95, 3.25)) : 0;
+  // cursor and its clicks
+  const cur = cursorAt(t, cam), el = $('cursor');
+  if (cur) { let press = 0; for (const c of CLICKS) press = Math.max(press, impulse(t, c.t, .09) * (t - c.t < .25 ? 1 : 0)); el.style.opacity = cur.o; el.style.transform = `translate(${cur.x}px, ${cur.y}px) scale(${1 - .2 * press})`; } else el.style.opacity = 0;
+  const clicks = CLICKS.map(c => { const cc = cursorAt(c.t, camera(c.t)); return cc ? { t: c.t, kind: c.kind, x: cc.x + 4, y: cc.y + 4 } : null; }).filter(Boolean);
+  drawFX(t, cam, clicks);
+
+  // flashes: the drop, the shout, the last hit
+  $('flash').style.opacity = clamp(.85 * impulse(t, T0, .1) + .7 * impulse(t, B(48), .09) + .1 * impulse(t, B(68), .1) + .12 * impulse(t, P.meet.words[1].t0 + .1, .06));
 }
 
 window.renderAt = renderAt;
 window.DURATION = DURATION;
+window.FPS = SCORE.FPS;
 if (!/[?&]render=1/.test(location.search)) {
-  const start = performance.now();
-  const loop = () => { renderAt(((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+  // live preview: plays on a clock, or follows the finished video's soundtrack once you click
+  const audio = new Audio('eeeiland-launch.mp4'); audio.loop = true;
+  const hint = document.createElement('div'); hint.id = 'sound'; hint.textContent = '▶ click for sound'; document.body.appendChild(hint);
+  let withSound = false; hint.onclick = () => audio.play().then(() => { withSound = true; hint.remove(); }).catch(() => { hint.textContent = 'no audio yet: build eeeiland-launch.mp4 first'; });
+  const frame = $('frame'), fit = () => { frame.style.transformOrigin = '0 0'; frame.style.transform = `scale(${Math.min(1, innerHeight / 1920, innerWidth / 1080)})`; };
+  fit(); addEventListener('resize', fit);                                         // the preview shrinks to fit the window
+  const start = performance.now(), at = new URLSearchParams(location.search).get('t');
+  const loop = () => { renderAt(at !== null ? +at : withSound ? audio.currentTime : ((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(loop); };
   loop();
 }
 </script>
