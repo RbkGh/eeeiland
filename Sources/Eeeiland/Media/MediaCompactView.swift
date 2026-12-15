@@ -11,6 +11,9 @@ struct MediaCompactView: View {
     let notchSize: CGSize
     let style: Style
     let waveform: WaveformManager
+    var colorStyle: MediaColorStyle = .colored
+    /// Shown instead of the activity bars (Focus replaces the waveform).
+    var focusSymbol: String?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -20,7 +23,14 @@ struct MediaCompactView: View {
             Group {
                 switch style {
                 case .compact:
-                    LiveActivityBars(waveform: waveform, isPlaying: track.isPlaying, tint: tint)
+                    if let focusSymbol {
+                        Image(systemName: focusSymbol)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(tint)
+                            .transition(.scale.combined(with: .opacity))
+                    } else {
+                        LiveActivityBars(waveform: waveform, isPlaying: track.isPlaying, tint: tint)
+                    }
                 case .peek:
                     MarqueeText(text: [track.title, track.artist].filter { !$0.isEmpty }.joined(separator: " · "))
                         .padding(.horizontal, 10)
@@ -30,8 +40,15 @@ struct MediaCompactView: View {
         }
     }
 
-    private var tint: Color {
-        track.artwork.flatMap(ArtworkColor.average(of:)).map(Color.init(nsColor:)) ?? .white
+    private var tint: Color { MediaTint.color(for: track, style: colorStyle) }
+}
+
+/// Accent for bars and scrubber: artwork-derived when colored, white when mono.
+@MainActor
+enum MediaTint {
+    static func color(for track: Track, style: MediaColorStyle) -> Color {
+        guard style == .colored else { return .white }
+        return track.artwork.flatMap(ArtworkColor.accent(of:)).map(Color.init(nsColor:)) ?? .white
     }
 }
 
@@ -73,7 +90,7 @@ enum ArtworkImage {
 }
 
 /// Reads the waveform levels in its own body so 30 Hz level updates re-render only the bars.
-private struct LiveActivityBars: View {
+struct LiveActivityBars: View {
     let waveform: WaveformManager
     let isPlaying: Bool
     let tint: Color

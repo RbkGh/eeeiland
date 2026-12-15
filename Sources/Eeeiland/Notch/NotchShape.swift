@@ -8,6 +8,8 @@ struct NotchShape: Shape {
     var height: CGFloat
     var bottomRadius: CGFloat
     var topRadius: CGFloat
+    /// False leaves the top edge open, for stroking only the visible outline.
+    var closesTop = true
 
     var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
         get { AnimatablePair(AnimatablePair(width, height), AnimatablePair(bottomRadius, topRadius)) }
@@ -36,7 +38,7 @@ struct NotchShape: Shape {
         p.addQuadCurve(to: CGPoint(x: right - top, y: maxY - bottom), control: CGPoint(x: right - top, y: maxY))
         p.addLine(to: CGPoint(x: right - top, y: minY + top))
         p.addQuadCurve(to: CGPoint(x: right, y: minY), control: CGPoint(x: right - top, y: minY))
-        p.closeSubpath()
+        if closesTop { p.closeSubpath() }
         return p
     }
 }

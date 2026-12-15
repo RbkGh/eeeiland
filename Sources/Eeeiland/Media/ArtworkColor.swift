@@ -15,6 +15,16 @@ enum ArtworkColor {
         return color
     }
 
+    /// The average color lifted to a usable tint on black: at least 65 % brightness, saturation capped.
+    /// Near-grey artwork gives white.
+    static func accent(of data: Data) -> NSColor? {
+        guard let average = average(of: data)?.usingColorSpace(.sRGB) else { return nil }
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        average.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        if s < 0.12 { return .white }
+        return NSColor(hue: h, saturation: min(s, 0.75), brightness: max(b, 0.65), alpha: 1)
+    }
+
     private static func compute(_ data: Data) -> NSColor? {
         guard let image = CIImage(data: data), !image.extent.isEmpty, !image.extent.isInfinite else { return nil }
         let filter = CIFilter.areaAverage()

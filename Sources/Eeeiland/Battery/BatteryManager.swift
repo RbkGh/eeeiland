@@ -9,13 +9,15 @@ final class BatteryManager {
     private let engine: NotchEngine
     private let power: PowerSourceMonitoring
     private let settings: SettingsStore
+    private let sounds: SoundPlayer?
     private var monitor: BatteryMonitor
     private let log = Logger(subsystem: "com.eeeiland.app", category: "BatteryManager")
 
-    init(engine: NotchEngine, power: PowerSourceMonitoring, settings: SettingsStore) {
+    init(engine: NotchEngine, power: PowerSourceMonitoring, settings: SettingsStore, sounds: SoundPlayer? = nil) {
         self.engine = engine
         self.power = power
         self.settings = settings
+        self.sounds = sounds
         self.monitor = BatteryMonitor(threshold: settings.settings.lowBatteryThreshold)
     }
 
@@ -27,6 +29,7 @@ final class BatteryManager {
         }
         // First update only records state; seeding LPM avoids notifying when launched in it.
         _ = monitor.update(initial)
+        BatteryLevelCache.lastLevel = initial.level
         _ = monitor.lowPowerModeChanged(power.isLowPowerMode)
         power.onChange = { [weak self] state in
             MainActor.assumeIsolated { self?.handle(state) }
@@ -53,6 +56,7 @@ final class BatteryManager {
 
     private func handle(_ state: BatteryState) {
         monitor.threshold = settings.settings.lowBatteryThreshold
+        BatteryLevelCache.lastLevel = state.level
         guard let kind = monitor.update(state) else { return }
         present(kind)
     }
@@ -63,7 +67,17 @@ final class BatteryManager {
     }
 
     private func present(_ kind: NotificationKind) {
-        guard settings.settings.enableBattery else { return }
+        let s = settings.settings
+        guard s.enableBattery else { return }
+        switch kind {
+        case .lowPowerMode:
+            guard s.notifyLowPowerMode else { return }
+            if s.plays(s.lowBatterySound) { sounds?.play(.lowPower) }
+        case .lowBattery:
+            if s.plays(s.lowBatterySound) { sounds?.play(.lowBattery) }
+        default:
+            break
+        }
         engine.present(kind, duration: Durations.battery)
     }
 }
