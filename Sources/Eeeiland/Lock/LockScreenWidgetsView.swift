@@ -135,14 +135,14 @@ private struct EventCard: View {
                 HStack(spacing: 6) {
                     Image(systemName: "calendar")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color(hex: event.colorHex) ?? .red)
+                        .foregroundStyle(Color(calendarHex: event.colorHex))
                     Text(dayLabel)
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.6))
                 }
                 Spacer(minLength: 0)
                 HStack(spacing: 6) {
-                    Capsule().fill(Color(hex: event.colorHex) ?? .red).frame(width: 3, height: 30)
+                    Capsule().fill(Color(calendarHex: event.colorHex)).frame(width: 3, height: 30)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(event.title)
                             .font(.system(size: 13, weight: .semibold))
@@ -292,13 +292,3 @@ private struct DevicesCard: View {
 
 // MARK: - Helpers
 
-private extension Color {
-    /// "#RRGGBB" → Color.
-    init?(hex: String?) {
-        guard var s = hex?.trimmingCharacters(in: .whitespaces), !s.isEmpty else { return nil }
-        if s.hasPrefix("#") { s.removeFirst() }
-        guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }
-        self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255,
-                  blue: Double(v & 0xFF) / 255)
-    }
-}

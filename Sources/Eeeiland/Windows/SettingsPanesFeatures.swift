@@ -167,7 +167,7 @@ struct CalendarWeatherPane: View {
     }
 
     private var calendarItems: [CalendarItem] {
-        calendar.calendars.map { CalendarItem(id: $0.id, title: $0.title, color: Color(hex: $0.colorHex) ?? .accentColor) }
+        calendar.calendars.map { CalendarItem(id: $0.id, title: $0.title, color: Color(calendarHex: $0.colorHex)) }
     }
 
     private func included(_ id: String) -> Binding<Bool> {
