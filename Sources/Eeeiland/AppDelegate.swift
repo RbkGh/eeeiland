@@ -35,8 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         media.onTrackChange = { [weak waveform] track in waveform?.trackChanged(track) }
         let hud = HUDManager(engine: engine, tap: MediaKeyTap(), audio: AudioOutput(),
                              brightness: DisplayBrightness(), settings: settings)
-        let battery = BatteryManager(engine: engine, power: PowerSource(), settings: settings)
-        let devices = DeviceManager(engine: engine, monitor: BluetoothMonitor(), settings: settings)
+        let battery = BatteryManager(engine: engine, power: PowerSource(), settings: settings, sounds: sounds)
+        let devices = DeviceManager(engine: engine, monitor: BluetoothMonitor(), settings: settings, sounds: sounds)
         let services = AppServices(
             settings: settings, engine: engine, sounds: sounds, haptics: haptics,
             keepAwake: KeepAwakeManager(engine: engine, settings: settings),
@@ -50,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.presenter = presenter
         applyEngineSettings(settings.settings)
 
-        let coordinator = NotchCoordinator(engine: engine, settings: settings) { viewModel in
+        let coordinator = NotchCoordinator(engine: engine, settings: settings, services: services) { viewModel in
             AnyView(NotchContentView(viewModel: viewModel, services: services))
         }
         coordinator.rebuild()
@@ -87,6 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         devices.start()
         statusMenu.addDebugItem("Fake AirPods connected") { [weak devices] in devices?.fakeConnect() }
         statusMenu.addDebugItem("Fake AirPods disconnected") { [weak devices] in devices?.fakeDisconnect() }
+        statusMenu.addDebugItem("Fake AirPods low battery") { [weak devices] in devices?.fakeLowBattery() }
 
         services.calendar.start()
         services.weather.start()
