@@ -27,6 +27,9 @@ public enum SystemSettingsPane {
     case automation
     case audioCapture
     case bluetooth
+    case calendars
+    case location
+    case fullDiskAccess
 
     var urlString: String {
         switch self {
@@ -34,6 +37,9 @@ public enum SystemSettingsPane {
         case .automation: return "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"
         case .audioCapture: return "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
         case .bluetooth: return "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth"
+        case .calendars: return "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
+        case .location: return "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"
+        case .fullDiskAccess: return "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
         }
     }
 }
@@ -59,5 +65,20 @@ public enum AutomationProbe {
             let status = AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, false)
             return AutomationPermission(status: status)
         }
+    }
+
+    /// Asks macOS for permission, showing the consent prompt when it was never answered. The target must be
+    /// running (otherwise `.appNotRunning`). Blocks until the user answers: call off the main thread.
+    public static func request(bundleID: String) -> AutomationPermission {
+        let target = NSAppleEventDescriptor(bundleIdentifier: bundleID)
+        return withExtendedLifetime(target) {
+            guard let desc = target.aeDesc else { return .unknown(-1) }
+            let status = AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, true)
+            return AutomationPermission(status: status)
+        }
+    }
+
+    public static func isRunning(bundleID: String) -> Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty
     }
 }
