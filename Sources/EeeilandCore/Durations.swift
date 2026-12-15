@@ -18,4 +18,10 @@ public enum Durations {
     public static let waveformFrame: TimeInterval = 1.0 / 30
     /// Continuous exact silence from the tap after which the bars fall back to simulated.
     public static let waveformSilence: TimeInterval = 3
+    public static let focus: TimeInterval = 2.5
+    public static let timeToLeave: TimeInterval = 6
+    public static let unlocked: TimeInterval = 1.2
+    public static let keepAwake: TimeInterval = 1.5
+    public static let deviceLowBattery: TimeInterval = 3
+    public static let calendarPeek: TimeInterval = 4
 }

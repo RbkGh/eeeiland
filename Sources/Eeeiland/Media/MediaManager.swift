@@ -70,6 +70,7 @@ final class MediaManager: NSObject, NowPlayingClientProtocol {
             switch action {
             case .skipNext: self.send(.nextTrack)
             case .skipPrevious: self.send(.previousTrack)
+            default: break
             }
         }
 
