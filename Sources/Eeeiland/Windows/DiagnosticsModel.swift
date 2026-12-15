@@ -16,6 +16,8 @@ struct DiagnosticRow: Identifiable {
 final class DiagnosticsModel {
     private(set) var rows: [DiagnosticRow] = []
 
+    /// Nil only through the pre-integration shim `init(hud:media:waveform:)`; then the M3–M5 rows are skipped.
+    @ObservationIgnored private let services: AppServices?
     @ObservationIgnored private let hud: HUDManager
     @ObservationIgnored private let media: MediaManager
     @ObservationIgnored private let waveform: WaveformManager
@@ -26,7 +28,17 @@ final class DiagnosticsModel {
     @ObservationIgnored private let automationQueue = DispatchQueue(label: "com.eeeiland.app.automation-probe",
                                                                     qos: .utility)
 
+    init(services: AppServices) {
+        self.services = services
+        self.hud = services.hud
+        self.media = services.media
+        self.waveform = services.waveform
+        refresh()
+    }
+
+    @available(*, deprecated, message: "Integration shim: use init(services:) (see AppWindows.showDiagnostics)")
     init(hud: HUDManager, media: MediaManager, waveform: WaveformManager) {
+        self.services = nil
         self.hud = hud
         self.media = media
         self.waveform = waveform
@@ -94,7 +106,64 @@ final class DiagnosticsModel {
             automationRow,
             audioCaptureRow,
             bluetoothRow,
+        ] + systemFeatureRows
+    }
+
+    private var systemFeatureRows: [DiagnosticRow] {
+        guard let services else { return [] }
+        return [
+            permissionRow(id: "calendar", title: "Calendar", state: services.calendar.authorization,
+                          granted: "Full access", pane: .calendars),
+            permissionRow(id: "location", title: "Location", state: services.weather.locationAuthorization,
+                          granted: "Allowed", pane: .location),
+            focusRow(services),
+            lockSpaceRow(services),
+            keepAwakeRow(services),
         ]
+    }
+
+    /// "Not determined" is OK (nothing asked yet) but still offers the pane.
+    private func permissionRow(id: String, title: String, state: PermissionState, granted: String,
+                               pane: SystemSettingsPane) -> DiagnosticRow {
+        switch state {
+        case .granted:
+            return DiagnosticRow(id: id, title: title, ok: true, detail: granted, fix: nil)
+        case .denied:
+            return DiagnosticRow(id: id, title: title, ok: false, detail: "Denied", fix: pane)
+        case .restricted:
+            return DiagnosticRow(id: id, title: title, ok: false, detail: "Restricted", fix: pane)
+        case .notDetermined:
+            return DiagnosticRow(id: id, title: title, ok: true, detail: "Not determined", fix: pane)
+        }
+    }
+
+    /// Live detection runs from the unified log; Full Disk Access only adds the Focus active at launch.
+    private func focusRow(_ services: AppServices) -> DiagnosticRow {
+        let readable = FocusDatabaseProbe.isReadable
+        let initial = readable ? "initial state readable"
+                               : "initial state at launch needs Full Disk Access"
+        if !services.settings.settings.enableFocus {
+            return DiagnosticRow(id: "focus", title: "Focus detection", ok: true, detail: "Off in Settings", fix: nil)
+        }
+        if services.focus.isMonitoring {
+            return DiagnosticRow(id: "focus", title: "Focus detection", ok: true, detail: "Monitoring · \(initial)",
+                                 fix: readable ? nil : .fullDiskAccess)
+        }
+        return DiagnosticRow(id: "focus", title: "Focus detection", ok: false,
+                             detail: "Not monitoring; use the eeeiland://focus deep link from Shortcuts", fix: nil)
+    }
+
+    private func lockSpaceRow(_ services: AppServices) -> DiagnosticRow {
+        let available = services.lock.isLockSpaceAvailable
+        return DiagnosticRow(id: "lockSpace", title: "Lock-screen space", ok: available,
+                             detail: available ? "Available" : "Unavailable; lock-screen widgets are off",
+                             fix: nil)
+    }
+
+    private func keepAwakeRow(_ services: AppServices) -> DiagnosticRow {
+        let on = services.keepAwake.isOn
+        return DiagnosticRow(id: "keepAwake", title: "Keep awake", ok: true,
+                             detail: on ? "On; the display will not sleep" : "Off", fix: nil)
     }
 
     /// e.g. "Music: Granted · Spotify: Unknown (app not running)". Not OK (with a fix) only when an app is denied.

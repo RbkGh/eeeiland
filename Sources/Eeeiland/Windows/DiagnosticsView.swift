@@ -20,6 +20,6 @@ struct DiagnosticsView: View {
             }
             .padding(.vertical, 2)
         }
-        .frame(width: 480, height: 340)
+        .frame(width: 520, height: 520)
     }
 }
