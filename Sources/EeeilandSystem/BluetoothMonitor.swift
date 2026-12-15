@@ -85,6 +85,13 @@ public final class BluetoothMonitor: NSObject, BluetoothMonitoring {
         return Self.battery(of: device)
     }
 
+    /// Paired devices connected right now, with battery levels. Does not register for notifications
+    /// (used by the lock-screen widgets; independent of `start()`/`stop()`).
+    public func connectedDevices() -> [BluetoothDevice] {
+        let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
+        return paired.filter { $0.isConnected() && $0.addressString != nil }.map(snapshot)
+    }
+
     // MARK: - Callbacks (IOBluetooth delivers off main; each hops to main first)
 
     @objc private func deviceConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
