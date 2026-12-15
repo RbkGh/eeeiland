@@ -15,13 +15,16 @@ public struct CalendarEvent: Equatable, Hashable, Sendable, Identifiable {
     public var url: URL?
     /// Online meeting link found in url/location/notes, if any.
     public var meeting: MeetingLink?
+    /// EventKit's `eventIdentifier` (shared by every occurrence of a recurring event), used to open the
+    /// event in Calendar. `id` is unique per occurrence.
+    public var eventIdentifier: String?
 
     public init(id: String, title: String, start: Date, end: Date, isAllDay: Bool = false, colorHex: String? = nil,
                 calendarID: String = "", location: String? = nil, notes: String? = nil, url: URL? = nil,
-                meeting: MeetingLink? = nil) {
+                meeting: MeetingLink? = nil, eventIdentifier: String? = nil) {
         self.id = id; self.title = title; self.start = start; self.end = end; self.isAllDay = isAllDay
         self.colorHex = colorHex; self.calendarID = calendarID; self.location = location; self.notes = notes
-        self.url = url; self.meeting = meeting
+        self.url = url; self.meeting = meeting; self.eventIdentifier = eventIdentifier
     }
 }
 

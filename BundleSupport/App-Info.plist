@@ -26,5 +26,11 @@
 	<string>Eeeiland shows a notification when your AirPods and other Bluetooth devices connect.</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>Eeeiland shows a live waveform of the audio that is playing.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Eeeiland shows your upcoming events and meeting links in the notch.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Eeeiland uses your location for local weather and travel time to events.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Eeeiland uses your location for local weather and travel time to events.</string>
 </dict>
 </plist>
