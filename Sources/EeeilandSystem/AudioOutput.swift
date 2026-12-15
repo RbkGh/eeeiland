@@ -1,9 +1,25 @@
 import Foundation
 import CoreAudio
 import os
+import EeeilandCore
+
+/// The default output device as shown by the volume HUD.
+public struct AudioOutputDevice: Equatable {
+    public var name: String
+    public var transportType: UInt32
+    public var kind: AudioOutputKind
+
+    public init(name: String, transportType: UInt32) {
+        self.name = name
+        self.transportType = transportType
+        self.kind = AudioOutputKind.classify(transport: transportType, name: name)
+    }
+}
 
 public protocol AudioOutputControlling: AnyObject {
     var volume: Double? { get }
+    /// Name and transport of the default output device.
+    var defaultDevice: AudioOutputDevice? { get }
     var isMuted: Bool? { get }
     func setVolume(_ v: Double)
     func setMuted(_ m: Bool)
@@ -50,7 +66,7 @@ public final class AudioOutput: AudioOutputControlling {
 
     // MARK: Device binding
 
-    private func defaultDevice() -> AudioObjectID? {
+    private func defaultDeviceID() -> AudioObjectID? {
         var addr = Self.defaultDeviceAddress
         var dev = AudioObjectID(kAudioObjectUnknown)
         var size = UInt32(MemoryLayout<AudioObjectID>.size)
@@ -69,7 +85,7 @@ public final class AudioOutput: AudioOutputControlling {
 
     private func bindDevice() {
         unbindDevice()
-        guard let dev = defaultDevice() else { return }
+        guard let dev = defaultDeviceID() else { return }
         boundDevice = dev
         let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in self?.onChange?() }
         var addrs: [AudioObjectPropertyAddress] = [
@@ -121,7 +137,7 @@ public final class AudioOutput: AudioOutputControlling {
     // MARK: AudioOutputControlling
 
     public var volume: Double? {
-        guard let dev = defaultDevice() else { return nil }
+        guard let dev = defaultDeviceID() else { return nil }
         if let v = getFloat(dev, Self.virtualMainVolume, element: kAudioObjectPropertyElementMain) {
             return Double(v)
         }
@@ -131,7 +147,7 @@ public final class AudioOutput: AudioOutputControlling {
     }
 
     public func setVolume(_ v: Double) {
-        guard let dev = defaultDevice() else { return }
+        guard let dev = defaultDeviceID() else { return }
         let value = Float(min(1, max(0, v)))
         if setFloat(dev, Self.virtualMainVolume, element: kAudioObjectPropertyElementMain, value) { return }
         for element in [1, 2] {
@@ -140,7 +156,7 @@ public final class AudioOutput: AudioOutputControlling {
     }
 
     public var isMuted: Bool? {
-        guard let dev = defaultDevice() else { return nil }
+        guard let dev = defaultDeviceID() else { return nil }
         var addr = Self.address(kAudioDevicePropertyMute, element: kAudioObjectPropertyElementMain)
         guard AudioObjectHasProperty(dev, &addr) else { return nil }
         var value: UInt32 = 0
@@ -149,8 +165,42 @@ public final class AudioOutput: AudioOutputControlling {
         return value != 0
     }
 
+    public var defaultDevice: AudioOutputDevice? {
+        guard let dev = defaultDeviceID() else { return nil }
+        var transportAddr = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyTransportType,
+                                                       mScope: kAudioObjectPropertyScopeGlobal,
+                                                       mElement: kAudioObjectPropertyElementMain)
+        var transport: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        if AudioObjectGetPropertyData(dev, &transportAddr, 0, nil, &size, &transport) != noErr { transport = 0 }
+
+        var nameAddr = AudioObjectPropertyAddress(mSelector: kAudioObjectPropertyName,
+                                                  mScope: kAudioObjectPropertyScopeGlobal,
+                                                  mElement: kAudioObjectPropertyElementMain)
+        var name: Unmanaged<CFString>?
+        var nameSize = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+        let status = withUnsafeMutablePointer(to: &name) { ptr in
+            AudioObjectGetPropertyData(dev, &nameAddr, 0, nil, &nameSize, ptr)
+        }
+        let deviceName = status == noErr ? (name?.takeRetainedValue() as String?) ?? "" : ""
+        return AudioOutputDevice(name: deviceName, transportType: transport)
+    }
+
+    /// System setting "Play feedback when volume is changed" (`com.apple.sound.beep.feedback`, global domain).
+    /// Missing means off, which is the system default.
+    public static var isSystemVolumeFeedbackEnabled: Bool {
+        let key = "com.apple.sound.beep.feedback" as CFString
+        if let value = CFPreferencesCopyAppValue(key, kCFPreferencesAnyApplication) as? NSNumber {
+            return value.boolValue
+        }
+        if let value = UserDefaults(suiteName: "com.apple.sound.beep")?.object(forKey: key as String) as? NSNumber {
+            return value.boolValue
+        }
+        return false
+    }
+
     public func setMuted(_ m: Bool) {
-        guard let dev = defaultDevice() else { return }
+        guard let dev = defaultDeviceID() else { return }
         var addr = Self.address(kAudioDevicePropertyMute, element: kAudioObjectPropertyElementMain)
         guard AudioObjectHasProperty(dev, &addr) else { return }
         var settable: DarwinBoolean = false

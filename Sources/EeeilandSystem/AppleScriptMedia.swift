@@ -7,6 +7,18 @@ public protocol AppleScriptMediaProviding: AnyObject {
     func poll() -> Track?
     func send(_ command: MediaCommand)
     func seek(to seconds: Double)
+    /// Shuffle/repeat/like/link state of `bundleID`'s player (Music and Spotify only), nil when unavailable.
+    func extras(bundleID: String) -> MediaExtras?
+    func setShuffle(_ on: Bool, bundleID: String)
+    func setRepeat(_ mode: RepeatMode, bundleID: String)
+    func setLiked(_ liked: Bool, bundleID: String)
+}
+
+public extension AppleScriptMediaProviding {
+    func extras(bundleID: String) -> MediaExtras? { nil }
+    func setShuffle(_ on: Bool, bundleID: String) {}
+    func setRepeat(_ mode: RepeatMode, bundleID: String) {}
+    func setLiked(_ liked: Bool, bundleID: String) {}
 }
 
 /// Not thread-safe: use from a single serial queue (not main).
@@ -76,6 +88,85 @@ public final class AppleScriptMedia: AppleScriptMediaProviding {
         }
         let value = String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), max(0, seconds))
         execute("set player position to \(value)", cached: false)
+    }
+
+    // MARK: Extras
+
+    // `favorited` exists on macOS 14+; `loved` is the older term. A script that names an unknown term
+    // does not compile, so each variant is a separate script.
+    private static let musicExtrasFavorited = """
+    tell application "Music"
+      set s to shuffle enabled
+      set r to song repeat as string
+      set f to ""
+      try
+        set f to (favorited of current track) as string
+      end try
+      return (s as string) & "|||" & r & "|||" & f & "|||"
+    end tell
+    """
+    private static let musicExtrasLoved = """
+    tell application "Music"
+      set s to shuffle enabled
+      set r to song repeat as string
+      set f to ""
+      try
+        set f to (loved of current track) as string
+      end try
+      return (s as string) & "|||" & r & "|||" & f & "|||"
+    end tell
+    """
+    private static let spotifyExtras = """
+    tell application "Spotify"
+      set u to ""
+      try
+        set u to spotify url of current track
+      end try
+      return (shuffling as string) & "|||" & (repeating as string) & "|||" & "" & "|||" & u
+    end tell
+    """
+    /// Which like term compiled for Music; nil until first tried.
+    private var musicLikeTerm: String?
+
+    public func extras(bundleID: String) -> MediaExtras? {
+        guard let app = Self.apps.first(where: { $0.bundleID == bundleID }), isRunning(app) else { return nil }
+        let output: String?
+        if bundleID == MediaExtras.musicBundleID {
+            if musicLikeTerm != "loved", let favorited = run(source: Self.musicExtrasFavorited) {
+                musicLikeTerm = "favorited"
+                output = favorited
+            } else {
+                output = run(source: Self.musicExtrasLoved)
+                if output != nil { musicLikeTerm = "loved" }
+            }
+        } else {
+            output = run(source: Self.spotifyExtras)
+        }
+        return output.flatMap { MediaExtras.parse($0, bundleID: bundleID) }
+    }
+
+    public func setShuffle(_ on: Bool, bundleID: String) {
+        let property = bundleID == MediaExtras.spotifyBundleID ? "shuffling" : "shuffle enabled"
+        execute("set \(property) to \(on)", bundleID: bundleID)
+    }
+
+    public func setRepeat(_ mode: RepeatMode, bundleID: String) {
+        if bundleID == MediaExtras.spotifyBundleID {
+            execute("set repeating to \(mode != .off)", bundleID: bundleID)
+        } else {
+            execute("set song repeat to \(mode.rawValue)", bundleID: bundleID)
+        }
+    }
+
+    public func setLiked(_ liked: Bool, bundleID: String) {
+        guard bundleID == MediaExtras.musicBundleID else { return }
+        let term = musicLikeTerm ?? "favorited"
+        execute("set \(term) of current track to \(liked)", bundleID: bundleID)
+    }
+
+    private func execute(_ statement: String, bundleID: String) {
+        guard let app = Self.apps.first(where: { $0.bundleID == bundleID }), isRunning(app) else { return }
+        _ = run(source: "tell application \"\(app.name)\" to \(statement)", cached: false)
     }
 
     private func execute(_ statement: String, cached: Bool = true) {
