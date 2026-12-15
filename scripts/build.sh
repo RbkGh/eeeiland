@@ -11,9 +11,10 @@ APP=build/Eeeiland.app
 XPC="$APP/Contents/XPCServices/EeeilandHelper.xpc"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$XPC/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$XPC/Contents/MacOS"
 
 cp BundleSupport/App-Info.plist "$APP/Contents/Info.plist"
+cp BundleSupport/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp "$BIN/Eeeiland" "$APP/Contents/MacOS/Eeeiland"
 cp BundleSupport/Helper-Info.plist "$XPC/Contents/Info.plist"
 cp "$BIN/EeeilandHelper" "$XPC/Contents/MacOS/EeeilandHelper"

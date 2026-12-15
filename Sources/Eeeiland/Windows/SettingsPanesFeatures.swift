@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import EeeilandCore
 import EeeilandSystem
@@ -291,8 +292,8 @@ struct AboutPane: View {
         SettingsPane {
             Section {
                 VStack(spacing: 10) {
-                    SettingsIconTile(symbol: "capsule.fill", tint: .black, size: 72)
-                        .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable().frame(width: 96, height: 96)
                     Text("Eeeiland").font(.title2.weight(.semibold))
                     Text(version).font(.callout).foregroundStyle(.secondary)
                     Text("Live activities, HUDs and notifications in your Mac's notch.")
