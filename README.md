@@ -12,18 +12,15 @@
 
 <p align="center"><img src="marketing/screenshots/home.png" alt="Eeeiland's home view: the date, week, weather and your next events, grown out of the MacBook notch"></p>
 
-<table align="center">
-<tr>
-<td align="center" valign="top" width="34%">
-<a href="marketing/launch-video/eeeiland-launch.mp4"><img src="marketing/launch-video/poster.png" width="260" alt="Watch the Eeeiland launch video"></a>
-<br><b><a href="marketing/launch-video/eeeiland-launch.mp4">▶ Watch the launch video</a></b> (40 s, sound on)
-</td>
-<td valign="top">
-<img src="marketing/screenshots/music-expanded.png" alt="Expanded Now Playing with artwork, scrubber and controls">
-<img src="marketing/screenshots/calendar-expanded.png" alt="Today's events with a one-click Join Zoom button">
-</td>
-</tr>
-</table>
+<h3 align="center">▶ Watch the launch video (40 s, sound on)</h3>
+
+https://github.com/user-attachments/assets/06260f3b-28a6-45a9-bdbf-6dd9a79fc471
+
+<p align="center"><sub>Not playing? <a href="marketing/launch-video/eeeiland-launch.mp4">Open the video file</a>.</sub></p>
+
+| Now Playing | Your meetings |
+|---|---|
+| <img src="marketing/screenshots/music-expanded.png" alt="Expanded Now Playing with artwork, scrubber and controls"> | <img src="marketing/screenshots/calendar-expanded.png" alt="Today's events with a one-click Join Zoom button"> |
 
 | | |
 |---|---|
