@@ -1,75 +1,65 @@
-<p align="center"><img src="marketing/icon/icon-1024.png" width="160" alt="Eeeiland icon"></p>
-
-<h1 align="center">Eeeiland</h1>
-<p align="center"><b>The Dynamic Island for your Mac's notch.</b><br>Free · open source · no account · no subscription</p>
-
 <p align="center">
-  <a href="https://github.com/RbkGh/eeeiland/releases/download/v1.0.0/Eeeiland-1.0.0.dmg.zip"><img src="https://img.shields.io/badge/Download-Eeeiland%201.0.0%20for%20macOS-6a4cff?style=for-the-badge&logo=apple&logoColor=white" alt="Download Eeeiland 1.0.0 for macOS"></a>
-  <br><sub>macOS 15+ · Apple silicon · <a href="https://github.com/RbkGh/eeeiland/releases/latest">all releases</a></sub>
+  <img src="marketing/readme/hero.jpg" alt="Eeeiland: the Dynamic Island for your Mac's notch. The home view, with the date, weather and your next meetings, grows out of the MacBook notch.">
 </p>
 
-> *"Eeei!"*: what people in Ghana say when something surprises them. That's the face your notch makes now.
+<p align="center">
+  <a href="https://github.com/RbkGh/eeeiland/releases/download/v1.0.0/Eeeiland-1.0.0.dmg.zip"><img src="https://img.shields.io/badge/Download_for_macOS-Eeeiland_1.0.0-6a4cff?style=for-the-badge&logo=apple&logoColor=white" height="46" alt="Download Eeeiland 1.0.0 for macOS"></a>
+</p>
 
-<p align="center"><img src="marketing/screenshots/home.png" alt="Eeeiland's home view: the date, week, weather and your next events, grown out of the MacBook notch"></p>
+<p align="center">
+  <a href="https://github.com/RbkGh/eeeiland/releases/latest"><img src="https://img.shields.io/github/v/release/RbkGh/eeeiland?style=flat-square&color=6a4cff&label=release" alt="Latest release"></a>
+  <a href="https://github.com/RbkGh/eeeiland/releases"><img src="https://img.shields.io/github/downloads/RbkGh/eeeiland/total?style=flat-square&color=ff4f9a&label=downloads" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-111111?style=flat-square&logo=apple&logoColor=white" alt="macOS 15 or later">
+  <img src="https://img.shields.io/badge/Apple_silicon-M1_and_later-111111?style=flat-square" alt="Apple silicon">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/RbkGh/eeeiland?style=flat-square&color=22c55e" alt="MIT license"></a>
+  <a href="https://github.com/RbkGh/eeeiland/stargazers"><img src="https://img.shields.io/github/stars/RbkGh/eeeiland?style=flat-square&color=ffd84d" alt="GitHub stars"></a>
+</p>
 
-<h3 align="center">▶ Watch the launch video (40 s, sound on)</h3>
+<p align="center">
+  <b>Your MacBook's notch has been doing nothing. Eeeiland makes it come alive.</b><br>
+  Music, AirPods, meetings, weather and more, growing right out of the notch.<br>
+  <sub>Free · open source · no account · no subscription · no telemetry</sub>
+</p>
+
+<br>
+
+<h2 align="center">▶ See it in 40 seconds</h2>
+<p align="center"><sub>Turn the sound on 🔊</sub></p>
+
+<table align="center"><tr><td>
 
 https://github.com/user-attachments/assets/06260f3b-28a6-45a9-bdbf-6dd9a79fc471
 
+</td></tr></table>
+
 <p align="center"><sub>Not playing? <a href="marketing/launch-video/eeeiland-launch.mp4">Open the video file</a>.</sub></p>
 
-| Now Playing | Your meetings |
-|---|---|
-| <img src="marketing/screenshots/music-expanded.png" alt="Expanded Now Playing with artwork, scrubber and controls"> | <img src="marketing/screenshots/calendar-expanded.png" alt="Today's events with a one-click Join Zoom button"> |
+<br>
 
-| | |
-|---|---|
-| <img src="marketing/screenshots/music-compact.png" alt="Artwork and live waveform around the notch"> | <img src="marketing/screenshots/airpods.png" alt="AirPods connected with left and right battery"> |
-| **Music**: artwork and a live waveform | **AirPods**: battery the moment they connect |
-| <img src="marketing/screenshots/charging.png" alt="Charging with battery percentage"> | <img src="marketing/screenshots/time-to-leave.png" alt="Leave now, 12 min, for Lunch with Ama"> |
-| **Charging**: level at a glance | **Time to leave**: based on real travel time |
-| <img src="marketing/screenshots/focus.png" alt="Work Focus turned on"> | |
-| **Focus**: see when a Focus turns on or off | |
+<h2 align="center">✨ What lives in your notch</h2>
 
-<sub>Screenshots are the real app rendering demo data.</sub>
+<p align="center">
+  <img src="marketing/readme/card-now-playing.png" width="49%" alt="Now Playing: artwork, scrubber and controls, swipe to skip">
+  <img src="marketing/readme/card-meetings.png" width="49%" alt="Never late again: your next meeting with a one-click Join button">
+</p>
+<p align="center">
+  <img src="marketing/readme/card-waveform.png" width="49%" alt="Live waveform: your music dancing around the notch">
+  <img src="marketing/readme/card-airpods.png" width="49%" alt="AirPods battery: left and right, the moment they connect">
+</p>
+<p align="center">
+  <img src="marketing/readme/card-time-to-leave.png" width="49%" alt="Time to leave: alerts based on real travel time">
+  <img src="marketing/readme/card-charging.png" width="49%" alt="Charging: your battery level at a glance">
+</p>
+<p align="center">
+  <img src="marketing/readme/card-focus.png" width="49%" alt="Focus: know when Work or Do Not Disturb turns on">
+  <img src="marketing/readme/card-open-source.png" width="49%" alt="Free and open source: no account, no subscription, no telemetry">
+</p>
 
-Eeeiland turns the MacBook notch into a living island: your music with a live waveform, AirPods battery,
-volume and brightness, your next meeting with a Join button, time to leave, Focus, weather and lock-screen
-widgets, all growing out of the notch with smooth Dynamic Island animations.
+<p align="center"><sub>These are the real app's views, drawn from demo data.</sub></p>
 
-## Download
-
-**[⬇ Download Eeeiland 1.0.0](https://github.com/RbkGh/eeeiland/releases/download/v1.0.0/Eeeiland-1.0.0.dmg.zip)**
-(or the newest version from [Releases](https://github.com/RbkGh/eeeiland/releases/latest)), unzip it, open the DMG
-and drag **Eeeiland** to **Applications**.
-
-**Requirements:** macOS 15 Sequoia or later on an Apple silicon Mac. Every MacBook with a notch works; other Macs get a
-simulated notch.
-
-### First launch (important)
-
-Eeeiland is not notarized by Apple (it's a free open-source project without a paid developer account), so macOS will
-block it the first time:
-
-1. Open Eeeiland from Applications. When macOS says it can't verify the app, click **Done**.
-2. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Eeeiland, then confirm.
-
-Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Eeeiland.app`
-
-The first-launch tour then walks you through the permissions. Each one is optional and only turns on its own feature:
-
-| Permission | Used for |
-|---|---|
-| Accessibility | Replacing the volume and brightness pop-ups |
-| Automation (Music, Spotify) | Shuffle, repeat, favorite and the fallback Now Playing source |
-| System Audio Recording | The live waveform (audio is analyzed in memory, never recorded or sent anywhere) |
-| Bluetooth | AirPods and device battery |
-| Calendars | Upcoming events and meeting links |
-| Location | Local weather and time to leave |
-
-After every update macOS may ask for Accessibility again, because the app is ad-hoc signed.
-
-## Features
+<details>
+<summary><b>See every feature</b></summary>
+<br>
 
 **The notch comes alive**
 - Live activities, notifications and quick peeks that grow out of the MacBook notch, with Dynamic Island–style spring animations
@@ -124,14 +114,58 @@ After every update macOS may ask for Accessibility again, because the app is ad-
 - Diagnostics window that explains any missing permission
 - Free and open source. No account, no subscription, no telemetry
 
-## Privacy
+</details>
 
-Eeeiland has no account, analytics or telemetry. The only network requests go to
-[Open-Meteo](https://open-meteo.com) for weather (and to Apple Maps for travel time when you use time to leave).
+> [!TIP]
+> *"Eeei!"* is what people in Ghana say when something shocks them. That's the face your notch makes now. 🇬🇭
 
-## Build from source
+## ⬇️ Install
 
-Requires Xcode 16+ (or Swift 6 Command Line Tools) on macOS 15+.
+1. **[Download Eeeiland-1.0.0.dmg.zip](https://github.com/RbkGh/eeeiland/releases/download/v1.0.0/Eeeiland-1.0.0.dmg.zip)** (or the newest from [Releases](https://github.com/RbkGh/eeeiland/releases/latest)).
+2. Unzip it, open the DMG and drag **Eeeiland** to **Applications**.
+3. Open Eeeiland. The first-launch tour sets everything up.
+
+**Requirements:** macOS 15 Sequoia or later on an Apple silicon Mac. Every MacBook with a notch works, and other Macs
+get a simulated notch.
+
+> [!IMPORTANT]
+> **First launch:** Eeeiland is free and isn't notarized by Apple, so macOS blocks it the first time.
+> Open it once and click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click
+> **Open Anyway** next to Eeeiland. Or run this in Terminal:
+>
+> ```sh
+> xattr -dr com.apple.quarantine /Applications/Eeeiland.app
+> ```
+
+<details>
+<summary><b>Which permissions does it ask for?</b></summary>
+<br>
+
+Each one is optional and only turns on its own feature:
+
+| Permission | Used for |
+|---|---|
+| Accessibility | Replacing the volume and brightness pop-ups |
+| Automation (Music, Spotify) | Shuffle, repeat, favorite and the fallback Now Playing source |
+| System Audio Recording | The live waveform (audio is analyzed in memory, never recorded or sent anywhere) |
+| Bluetooth | AirPods and device battery |
+| Calendars | Upcoming events and meeting links |
+| Location | Local weather and time to leave |
+
+After an update macOS may ask for Accessibility again, because the app is ad-hoc signed.
+
+</details>
+
+## 🔒 Privacy
+
+> [!NOTE]
+> No account, no analytics, no telemetry. The only network requests go to [Open-Meteo](https://open-meteo.com) for
+> weather, and to Apple Maps for travel time when you use time to leave. The live waveform analyzes audio in memory
+> and never records or sends it anywhere.
+
+## 🛠️ Build from source
+
+Requires Xcode 16+ (or the Swift 6 Command Line Tools) on macOS 15+.
 
 ```sh
 scripts/test.sh                 # unit tests
@@ -139,16 +173,30 @@ scripts/build.sh                # ad-hoc signed build/Eeeiland.app
 scripts/package.sh              # build/Eeeiland-<version>.dmg and .dmg.zip
 ```
 
-The design docs live in [`docs/superpowers/specs`](docs/superpowers/specs) and manual test checklists in
-[`docs/testing`](docs/testing).
+The design docs live in [`docs/superpowers/specs`](docs/superpowers/specs), manual test checklists in
+[`docs/testing`](docs/testing), and the launch video and README artwork are rebuilt by the scripts in
+[`marketing`](marketing).
 
-## How it works (and caveats)
+<details>
+<summary><b>How it works (and caveats)</b></summary>
+<br>
 
 Some features rely on private macOS interfaces, always loaded at runtime with a fallback: MediaRemote for system-wide
 Now Playing (through a small XPC helper), DisplayServices for brightness, and SkyLight for lock-screen widgets. Focus
 detection reads the system log. Apple can change any of these in an OS update; when one stops working the feature
 turns itself off and the Diagnostics window says why.
 
-## License
+</details>
 
-[MIT](LICENSE)
+## 💜 Support Eeeiland
+
+- ⭐ **Star the repo** if Eeeiland made you go *"Eeei!"*
+- 📲 **Send it to a friend with a notch**: [share on X](https://x.com/intent/post?text=My%20MacBook%27s%20notch%20finally%20does%20something%20%F0%9F%98%B3%20Eeeiland%20is%20a%20free%2C%20open-source%20Dynamic%20Island%20for%20the%20Mac&url=https%3A%2F%2Fgithub.com%2FRbkGh%2Feeeiland)
+- 🐛 Found a bug or have an idea? [Open an issue](https://github.com/RbkGh/eeeiland/issues/new)
+
+<br>
+
+<p align="center">
+  <img src="marketing/icon/icon-1024.png" width="72" alt="Eeeiland icon"><br>
+  <sub><a href="LICENSE">MIT licensed</a> · Made with 💜 in Ghana 🇬🇭</sub>
+</p>
