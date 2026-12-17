@@ -396,6 +396,12 @@ final class CalendarManager {
         evaluate()
     }
 
+    /// Screenshot mode: shows `demo` as the day's events (nothing is read from the calendar store).
+    func injectDemoEvents(_ demo: [CalendarEvent]) {
+        fakeEvents = demo
+        evaluate()
+    }
+
     func fakeTimeToLeave() {
         engine.present(.timeToLeave(title: "Lunch with Alex", minutes: 12), duration: Durations.timeToLeave)
         let s = settings.settings

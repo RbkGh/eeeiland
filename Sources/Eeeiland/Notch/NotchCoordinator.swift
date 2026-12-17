@@ -20,6 +20,11 @@ final class NotchCoordinator {
     private var suspendedByHiding = false
     private let log = Logger(subsystem: "com.eeeiland.app", category: "NotchCoordinator")
 
+    /// A snapshot of the notch on the lowest-numbered display (see `NotchController.snapshot`).
+    func snapshot() -> NSBitmapImageRep? {
+        controllers.sorted { $0.key < $1.key }.first?.value.snapshot()
+    }
+
     init(engine: NotchEngine, settings: SettingsStore, services: AppServices? = nil,
          content: @escaping (NotchViewModel) -> AnyView) {
         self.engine = engine

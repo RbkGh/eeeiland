@@ -105,6 +105,7 @@ struct TimeToLeaveNotificationView: View {
                         .foregroundStyle(.white.opacity(0.6))
                 }
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity)
             }

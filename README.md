@@ -3,7 +3,38 @@
 <h1 align="center">Eeeiland</h1>
 <p align="center"><b>The Dynamic Island for your Mac's notch.</b><br>Free · open source · no account · no subscription</p>
 
+<p align="center">
+  <a href="https://github.com/RbkGh/eeeiland/releases/download/v1.0.0/Eeeiland-1.0.0.dmg.zip"><img src="https://img.shields.io/badge/Download-Eeeiland%201.0.0%20for%20macOS-6a4cff?style=for-the-badge&logo=apple&logoColor=white" alt="Download Eeeiland 1.0.0 for macOS"></a>
+  <br><sub>macOS 15+ · Apple silicon · <a href="https://github.com/RbkGh/eeeiland/releases/latest">all releases</a></sub>
+</p>
+
 > *"Eeei!"*: what people in Ghana say when something surprises them. That's the face your notch makes now.
+
+<p align="center"><img src="marketing/screenshots/home.png" alt="Eeeiland's home view: the date, week, weather and your next events, grown out of the MacBook notch"></p>
+
+<table align="center">
+<tr>
+<td align="center" valign="top" width="34%">
+<a href="marketing/launch-video/eeeiland-launch.mp4"><img src="marketing/launch-video/poster.png" width="260" alt="Watch the Eeeiland launch video"></a>
+<br><b><a href="marketing/launch-video/eeeiland-launch.mp4">▶ Watch the launch video</a></b> (40 s, sound on)
+</td>
+<td valign="top">
+<img src="marketing/screenshots/music-expanded.png" alt="Expanded Now Playing with artwork, scrubber and controls">
+<img src="marketing/screenshots/calendar-expanded.png" alt="Today's events with a one-click Join Zoom button">
+</td>
+</tr>
+</table>
+
+| | |
+|---|---|
+| <img src="marketing/screenshots/music-compact.png" alt="Artwork and live waveform around the notch"> | <img src="marketing/screenshots/airpods.png" alt="AirPods connected with left and right battery"> |
+| **Music**: artwork and a live waveform | **AirPods**: battery the moment they connect |
+| <img src="marketing/screenshots/charging.png" alt="Charging with battery percentage"> | <img src="marketing/screenshots/time-to-leave.png" alt="Leave now, 12 min, for Lunch with Ama"> |
+| **Charging**: level at a glance | **Time to leave**: based on real travel time |
+| <img src="marketing/screenshots/focus.png" alt="Work Focus turned on"> | |
+| **Focus**: see when a Focus turns on or off | |
+
+<sub>Screenshots are the real app rendering demo data.</sub>
 
 Eeeiland turns the MacBook notch into a living island: your music with a live waveform, AirPods battery,
 volume and brightness, your next meeting with a Join button, time to leave, Focus, weather and lock-screen
@@ -11,8 +42,9 @@ widgets, all growing out of the notch with smooth Dynamic Island animations.
 
 ## Download
 
-Get the latest **`Eeeiland-x.y.z.dmg.zip`** from [Releases](../../releases), unzip it, open the DMG and drag
-**Eeeiland** to **Applications**.
+**[⬇ Download Eeeiland 1.0.0](https://github.com/RbkGh/eeeiland/releases/download/v1.0.0/Eeeiland-1.0.0.dmg.zip)**
+(or the newest version from [Releases](https://github.com/RbkGh/eeeiland/releases/latest)), unzip it, open the DMG
+and drag **Eeeiland** to **Applications**.
 
 **Requirements:** macOS 15 Sequoia or later on an Apple silicon Mac. Every MacBook with a notch works; other Macs get a
 simulated notch.

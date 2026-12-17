@@ -62,6 +62,15 @@ final class NotchController {
         interaction.refreshHover()
     }
 
+    /// The panel's current contents as a bitmap (at the screen's backing scale), drawn by AppKit
+    /// itself, so it needs no screen-recording permission. Used by the screenshot mode.
+    func snapshot() -> NSBitmapImageRep? {
+        hostingView.layoutSubtreeIfNeeded()
+        guard let rep = hostingView.bitmapImageRepForCachingDisplay(in: hostingView.bounds) else { return nil }
+        hostingView.cacheDisplay(in: hostingView.bounds, to: rep)
+        return rep
+    }
+
     func update(_ presentation: NotchPresentation) {
         viewModel.presentation = presentation
         refreshInteractiveRect()

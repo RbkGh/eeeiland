@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var presenter: NowPlayingPresenter?
     private var windows: AppWindows?
     private var deepLinks: DeepLinkRouter?
+    private var screenshots: ScreenshotMode?
     private var isReconcilingLaunchAtLogin = false
     private let log = Logger(subsystem: "com.eeeiland.app", category: "AppDelegate")
 
@@ -25,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let settings = SettingsStore()
+        // Screenshot mode only ever shows demo data: no real track, events, weather or devices.
+        let demo = ScreenshotMode.outputDirectory != nil
         let engine = NotchEngine(scheduler: MainQueueScheduler(), hoverDelay: settings.settings.hoverDelay)
         let sounds = SoundPlayer(settings: settings)
         let haptics = Haptics(settings: settings)
@@ -73,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusMenu.addDebugItem("Fake volume") { [weak hud] in hud?.showFakeVolume() }
         statusMenu.addDebugItem("Fake brightness") { [weak hud] in hud?.showFakeBrightness() }
 
-        if settings.settings.enableNowPlaying { media.start() }
+        if settings.settings.enableNowPlaying && !demo { media.start() }
         statusMenu.addDebugItem("Fake track") { [weak media] in
             media?.injectFake(Track(title: "Fake Track With A Fairly Long Title", artist: "Eeeiland",
                                     album: "Debug", duration: 180, elapsed: 0, timestamp: Date(), rate: 1,
@@ -84,15 +87,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusMenu.addDebugItem("Fake charging") { [weak battery] in battery?.fakeCharging() }
         statusMenu.addDebugItem("Fake low battery") { [weak battery] in battery?.fakeLowBattery() }
 
-        devices.start()
+        if !demo { devices.start() }
         statusMenu.addDebugItem("Fake AirPods connected") { [weak devices] in devices?.fakeConnect() }
         statusMenu.addDebugItem("Fake AirPods disconnected") { [weak devices] in devices?.fakeDisconnect() }
         statusMenu.addDebugItem("Fake AirPods low battery") { [weak devices] in devices?.fakeLowBattery() }
 
-        services.calendar.start()
-        services.weather.start()
-        services.focus.start()
-        services.lock.start()
+        if !demo {
+            services.calendar.start()
+            services.weather.start()
+            services.focus.start()
+            services.lock.start()
+        }
         services.keepAwake.start()
         statusMenu.addDebugItem("Fake upcoming event") { [weak services] in services?.calendar.fakeUpcomingEvent() }
         statusMenu.addDebugItem("Fake time to leave") { [weak services] in services?.calendar.fakeTimeToLeave() }
@@ -102,7 +107,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let actual = SMAppService.mainApp.status == .enabled
         if settings.settings.launchAtLogin != actual { settings.settings.launchAtLogin = actual }
         settings.onChange = { [weak self] old, new in self?.settingsChanged(from: old, to: new) }
-        windows.showOnboardingIfNeeded()
+        if let dir = ScreenshotMode.outputDirectory {
+            let shots = ScreenshotMode(services: services, coordinator: coordinator, directory: dir)
+            screenshots = shots
+            shots.run()
+        } else {
+            windows.showOnboardingIfNeeded()
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

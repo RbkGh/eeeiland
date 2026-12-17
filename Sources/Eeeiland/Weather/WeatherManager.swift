@@ -41,6 +41,11 @@ final class WeatherManager {
         self.locationAuthorization = location.authorization()
     }
 
+    /// Screenshot mode: shows `snapshot` instead of fetched weather.
+    func injectDemo(_ snapshot: WeatherSnapshot) {
+        current = snapshot
+    }
+
     func start() {
         guard !started else { return }
         started = true
